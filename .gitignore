@@ -8,3 +8,4 @@ dist
 supabase/.temp/
 *access-token*
 *acces-token*
+supabase/.temp
