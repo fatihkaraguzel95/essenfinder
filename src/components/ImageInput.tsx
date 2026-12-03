@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type DragEvent } from 'react';
+import { ImagePlus, Loader2, RefreshCw, Trash2 } from 'lucide-react';
 import { firstImageFile, resizeImage } from '../lib/image';
+import { useI18n } from '../i18n';
 
 export type ImageValue =
   | { kind: 'none' }
@@ -13,6 +15,7 @@ interface Props {
 
 /** Sürükle-bırak / tıkla / panodan yapıştır ile fotoğraf seçimi; seçilen görsel 1600px JPEG'e küçültülür. */
 export default function ImageInput({ value, onChange }: Props) {
+  const { t } = useI18n();
   const fileRef = useRef<HTMLInputElement>(null);
   const [dragOver, setDragOver] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -30,7 +33,7 @@ export default function ImageInput({ value, onChange }: Props) {
       if (prev.kind === 'new') URL.revokeObjectURL(prev.previewUrl);
       onChange({ kind: 'new', blob, previewUrl: URL.createObjectURL(blob) });
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Görsel işlenemedi');
+      setError(e instanceof Error ? e.message : t('image.failed'));
     } finally {
       setBusy(false);
     }
@@ -85,25 +88,26 @@ export default function ImageInput({ value, onChange }: Props) {
         }}
         onDragLeave={() => setDragOver(false)}
         onDrop={onDrop}
-        className={`relative flex aspect-[16/9] w-full cursor-pointer items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed transition ${
-          dragOver ? 'border-brand-500 bg-brand-50' : 'border-stone-300 bg-stone-50 hover:border-brand-300'
+        className={`relative flex aspect-[16/9] w-full cursor-pointer items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
+          dragOver ? 'border-brand-500 bg-brand-50' : 'border-line bg-muted hover:border-brand-300 hover:bg-brand-50/50'
         }`}
-        aria-label="Fotoğraf seç"
+        aria-label={t('image.select')}
       >
         {preview ? (
-          <img src={preview} alt="Tarif fotoğrafı önizleme" className="h-full w-full object-cover" />
+          <img src={preview} alt={t('image.previewAlt')} className="h-full w-full object-cover" />
         ) : (
-          <div className="text-center text-stone-500 p-4">
-            <div className="text-4xl mb-1" aria-hidden>
-              📷
-            </div>
-            <p className="font-medium">Fotoğrafı sürükleyip bırakın, tıklayın ya da yapıştırın (Ctrl+V)</p>
-            <p className="text-xs mt-1">Otomatik olarak 1600 px JPEG'e küçültülür</p>
+          <div className="flex flex-col items-center p-4 text-center text-stone-600">
+            <span className="mb-3 grid h-14 w-14 place-items-center rounded-2xl bg-white text-brand-700 shadow-soft">
+              <ImagePlus className="h-7 w-7" aria-hidden />
+            </span>
+            <p className="font-semibold text-stone-800">{t('image.drop')}</p>
+            <p className="mt-1 text-sm">{t('image.hint')}</p>
           </div>
         )}
         {busy && (
-          <div className="absolute inset-0 flex items-center justify-center bg-white/70 text-sm font-medium text-stone-700">
-            Görsel hazırlanıyor…
+          <div className="absolute inset-0 flex items-center justify-center gap-2 bg-white/80 text-sm font-semibold text-stone-800">
+            <Loader2 className="h-5 w-5 animate-spin text-brand-700" aria-hidden />
+            {t('image.preparing')}
           </div>
         )}
       </div>
@@ -118,22 +122,24 @@ export default function ImageInput({ value, onChange }: Props) {
         }}
       />
       {preview && (
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button type="button" className="btn-secondary" onClick={() => fileRef.current?.click()}>
-            Değiştir
+            <RefreshCw className="h-4 w-4" aria-hidden />
+            {t('image.change')}
           </button>
           <button
             type="button"
-            className="btn-ghost text-red-700"
+            className="btn-danger"
             onClick={() => {
               if (value.kind === 'new') URL.revokeObjectURL(value.previewUrl);
               onChange({ kind: 'none' });
             }}
           >
-            Fotoğrafı kaldır
+            <Trash2 className="h-4 w-4" aria-hidden />
+            {t('image.remove')}
           </button>
           {value.kind === 'new' && (
-            <span className="self-center text-xs text-stone-500">{Math.round(value.blob.size / 1024)} KB</span>
+            <span className="self-center text-sm tabular-nums text-stone-600">{Math.round(value.blob.size / 1024)} KB</span>
           )}
         </div>
       )}

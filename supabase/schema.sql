@@ -42,6 +42,10 @@ create table if not exists public.recipes (
   updated_at timestamptz not null default now()
 );
 
+-- Almanca adlar (arayüz dili Almanca iken gösterilir; boşsa Türkçe ad kullanılır)
+alter table public.ingredient_categories add column if not exists name_de text;
+alter table public.ingredients add column if not exists name_de text;
+
 create index if not exists recipes_created_at_idx on public.recipes (created_at desc);
 
 create table if not exists public.recipe_ingredients (

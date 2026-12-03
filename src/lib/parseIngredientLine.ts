@@ -22,24 +22,24 @@ export const UNITS = [
 
 export type Unit = (typeof UNITS)[number];
 
-/** Birim eş anlamlıları / kısaltmaları (normalize edilmiş halde eşleşir). */
+/** Birim eş anlamlıları / kısaltmaları, Almanca karşılıklarıyla (normalize edilmiş halde eşleşir). */
 const UNIT_ALIASES: Record<Unit, string[]> = {
-  adet: ['adet', 'tane', 'ad'],
-  'su bardağı': ['su bardağı', 'su bardak', 'bardak', 'sb', 's.b.', 'su b.'],
-  'çay bardağı': ['çay bardağı', 'çay bardak', 'çb', 'ç.b.'],
-  'yemek kaşığı': ['yemek kaşığı', 'yemek kaşık', 'yk', 'y.k.', 'yemek k.'],
-  'tatlı kaşığı': ['tatlı kaşığı', 'tatlı kaşık', 'tk', 't.k.'],
-  'çay kaşığı': ['çay kaşığı', 'çay kaşık', 'çk', 'ç.k.'],
-  gr: ['gr', 'g', 'gram', 'gr.'],
+  adet: ['adet', 'tane', 'ad', 'stück', 'stk'],
+  'su bardağı': ['su bardağı', 'su bardak', 'bardak', 'sb', 's.b.', 'su b.', 'tasse', 'tassen'],
+  'çay bardağı': ['çay bardağı', 'çay bardak', 'çb', 'ç.b.', 'teeglas', 'teegläser'],
+  'yemek kaşığı': ['yemek kaşığı', 'yemek kaşık', 'yk', 'y.k.', 'yemek k.', 'el', 'esslöffel', 'eßlöffel'],
+  'tatlı kaşığı': ['tatlı kaşığı', 'tatlı kaşık', 'tk', 't.k.', 'dessertlöffel'],
+  'çay kaşığı': ['çay kaşığı', 'çay kaşık', 'çk', 'ç.k.', 'tl', 'teelöffel'],
+  gr: ['gr', 'g', 'gram', 'gr.', 'gramm'],
   kg: ['kg', 'kilo', 'kilogram', 'kg.'],
   ml: ['ml', 'mililitre', 'ml.'],
-  lt: ['lt', 'l', 'litre', 'lt.'],
-  demet: ['demet'],
-  diş: ['diş'],
-  tutam: ['tutam'],
-  paket: ['paket', 'pk'],
-  kutu: ['kutu'],
-  dilim: ['dilim'],
+  lt: ['lt', 'l', 'litre', 'lt.', 'liter'],
+  demet: ['demet', 'bund'],
+  diş: ['diş', 'zehe', 'zehen'],
+  tutam: ['tutam', 'prise', 'prisen'],
+  paket: ['paket', 'pk', 'packung', 'päckchen', 'pck'],
+  kutu: ['kutu', 'dose', 'dosen'],
+  dilim: ['dilim', 'scheibe', 'scheiben'],
 };
 
 /** Normalize edilmiş takma ad → birim, uzun olanlar önce. */
@@ -63,6 +63,16 @@ const WORD_AMOUNTS: Record<string, string> = {
   sekiz: '8',
   dokuz: '9',
   on: '10',
+  // Almanca
+  halb: '1/2',
+  halbe: '1/2',
+  ein: '1',
+  eine: '1',
+  einen: '1',
+  zwei: '2',
+  drei: '3',
+  vier: '4',
+  funf: '5',
 };
 
 const UNICODE_FRACTIONS: Record<string, string> = {
@@ -136,7 +146,7 @@ export function parseIngredientLine(input: string): ParsedIngredientLine {
   }
 
   // Sonda "isteğe bağlı" / "opsiyonel"
-  const optTail = /\s*(?:-\s*)?(isteğe bağlı|istege bagli|opsiyonel|isteğe göre|istege gore)\s*$/iu;
+  const optTail = /\s*(?:-\s*)?(isteğe bağlı|istege bagli|opsiyonel|isteğe göre|istege gore|optional|nach belieben)\s*$/iu;
   if (optTail.test(text)) {
     optional = true;
     text = text.replace(optTail, '').trim();
@@ -220,7 +230,7 @@ export function parseIngredientLine(input: string): ParsedIngredientLine {
 
 function isOptionalMarker(text: string): boolean {
   const n = normalize(text);
-  return ['istege bagli', 'opsiyonel', 'istege gore', 'varsa', 'arzuya gore'].includes(n);
+  return ['istege bagli', 'opsiyonel', 'istege gore', 'varsa', 'arzuya gore', 'optional', 'nach belieben', 'nach geschmack'].includes(n);
 }
 
 /** Not ayıracı olan virgülün indeksini bulur ("1,5" ondalığını atlar). */

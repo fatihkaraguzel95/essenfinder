@@ -26,7 +26,8 @@ export default function SetupScreen() {
             üzerinde yeni bir proje oluşturun.
           </li>
           <li>
-            SQL Editor'de sırasıyla <code>supabase/schema.sql</code>, <code>supabase/seed_ingredients.sql</code> ve
+            SQL Editor'de sırasıyla <code>supabase/schema.sql</code>, <code>supabase/seed_ingredients.sql</code>,
+            <code>supabase/seed_ingredients_de.sql</code> ve
             isterseniz <code>supabase/seed_sample_recipes.sql</code> dosyalarını çalıştırın.
           </li>
           <li>Authentication &gt; Users bölümünden kendinize bir kullanıcı oluşturun ve herkese açık kaydı kapatın.</li>

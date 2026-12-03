@@ -130,3 +130,26 @@ describe('formatAmount', () => {
     expect(formatAmount('', null)).toBe('');
   });
 });
+
+describe('parseIngredientLine (Almanca)', () => {
+  it.each([
+    ['200 g Mehl', '200', 'gr', 'Mehl'],
+    ['2 EL Olivenöl', '2', 'yemek kaşığı', 'Olivenöl'],
+    ['1 TL Salz', '1', 'çay kaşığı', 'Salz'],
+    ['3 Stück Eier', '3', 'adet', 'Eier'],
+    ['1 Bund Petersilie', '1', 'demet', 'Petersilie'],
+    ['2 Zehen Knoblauch', '2', 'diş', 'Knoblauch'],
+    ['1 Prise Zucker', '1', 'tutam', 'Zucker'],
+    ['1 Dose Tomaten', '1', 'kutu', 'Tomaten'],
+    ['2 Tassen Reis', '2', 'su bardağı', 'Reis'],
+    ['500 ml Milch', '500', 'ml', 'Milch'],
+  ])('"%s"', (line, amount, unit, name) => {
+    expect(p(line)).toMatchObject({ amount, unit, name });
+  });
+
+  it('Almanca sayı kelimeleri ve "optional"', () => {
+    expect(p('halbe Zitrone')).toMatchObject({ amount: '1/2', name: 'Zitrone' });
+    expect(p('Petersilie (optional)')).toMatchObject({ name: 'Petersilie', optional: true });
+    expect(p('Chili, nach belieben')).toMatchObject({ name: 'Chili', optional: true });
+  });
+});

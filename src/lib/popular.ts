@@ -1,0 +1,21 @@
+/** Hızlı seçim için sık kullanılan malzemeler (katalogdaki Türkçe adlarıyla). */
+export const POPULAR_INGREDIENTS = [
+  'Yumurta',
+  'Soğan',
+  'Domates',
+  'Patates',
+  'Sarımsak',
+  'Süt',
+  'Tereyağı',
+  'Un',
+  'Pirinç',
+  'Spagetti',
+  'Kıyma',
+  'Tavuk göğsü',
+  'Beyaz peynir',
+  'Yoğurt',
+  'Sivri biber',
+  'Havuç',
+  'Limon',
+  'Maydanoz',
+] as const;

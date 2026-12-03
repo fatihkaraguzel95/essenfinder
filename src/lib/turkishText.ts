@@ -94,19 +94,26 @@ export interface RankOptions {
 
 /**
  * Listeyi sorguya göre sıralar: önce puan, sonra kısa isim, sonra alfabetik (tr).
+ * getName birden fazla ad dönebilir (ör. Türkçe + Almanca); en iyi eşleşen ad sayılır.
  */
 export function rankByQuery<T>(
   items: readonly T[],
   query: string,
-  getName: (item: T) => string,
+  getName: (item: T) => string | readonly string[],
   options: RankOptions = {},
 ): T[] {
   const { limit } = options;
   const scored: { item: T; score: number; name: string }[] = [];
   for (const item of items) {
-    const name = getName(item);
-    const score = matchScore(query, name);
-    if (score !== null) scored.push({ item, score, name });
+    const names = getName(item);
+    let best: { score: number; name: string } | null = null;
+    for (const name of typeof names === 'string' ? [names] : names) {
+      const score = matchScore(query, name);
+      if (score !== null && (!best || score < best.score || (score === best.score && name.length < best.name.length))) {
+        best = { score, name };
+      }
+    }
+    if (best) scored.push({ item, ...best });
   }
   scored.sort(
     (a, b) =>

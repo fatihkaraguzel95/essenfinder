@@ -37,6 +37,15 @@ select pg_temp.check_that(
 select pg_temp.check_that(
   (select count(*) from (select lower(name) from public.ingredients group by 1 having count(*) > 1) d) = 0,
   'malzeme adları benzersiz');
+select pg_temp.check_that(
+  (select count(*) from public.ingredients where name_de is null or length(trim(name_de)) = 0) = 0,
+  'her malzemenin Almanca adı var');
+select pg_temp.check_that(
+  (select count(*) from public.ingredient_categories where name_de is null) = 0,
+  'her kategorinin Almanca adı var');
+select pg_temp.check_that(
+  (select name_de from public.ingredients where name = 'Domates') = 'Tomate',
+  'Domates → Tomate');
 
 \pset tuples_only off
 \pset format aligned

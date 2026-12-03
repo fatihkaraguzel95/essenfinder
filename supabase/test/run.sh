@@ -46,6 +46,7 @@ for pass in 1 2; do
   echo "== Geçiş $pass =="
   run_sql "$SQL_DIR/schema.sql"
   run_sql "$SQL_DIR/seed_ingredients.sql"
+  run_sql "$SQL_DIR/seed_ingredients_de.sql"
   run_sql "$SQL_DIR/seed_sample_recipes.sql"
 done
 

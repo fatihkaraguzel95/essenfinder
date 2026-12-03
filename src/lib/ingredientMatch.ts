@@ -9,8 +9,13 @@ export interface IngredientMatch {
   extra: string | null;
 }
 
+/** Malzemenin aranabilir tüm adları (Türkçe + varsa Almanca). */
+export function ingredientNames(ing: Pick<Ingredient, 'name' | 'name_de'>): string[] {
+  return ing.name_de ? [ing.name, ing.name_de] : [ing.name];
+}
+
 /**
- * Serbest yazılmış malzeme adını katalogla eşleştirir.
+ * Serbest yazılmış malzeme adını katalogla eşleştirir (Türkçe ve Almanca adlar).
  * 1) Tam eşleşme (Türkçe/aksan duyarsız)
  * 2) Katalogdaki bir ad, yazılan metnin içinde bütün kelimeler olarak geçiyorsa (en uzun kazanır)
  *    "büyük boy soğan" → "Soğan" (extra: "büyük boy")
@@ -21,26 +26,28 @@ export function matchIngredient(name: string, catalog: readonly Ingredient[]): I
   if (!q) return null;
 
   for (const ing of catalog) {
-    if (normalize(ing.name) === q) return { ingredient: ing, exact: true, extra: null };
+    if (ingredientNames(ing).some((n) => normalize(n) === q)) return { ingredient: ing, exact: true, extra: null };
   }
 
   const qWords = q.split(' ');
   let best: { ing: Ingredient; len: number; start: number; words: number } | null = null;
   for (const ing of catalog) {
-    const nWords = normalize(ing.name).split(' ');
-    if (nWords.length > qWords.length) continue;
-    for (let start = 0; start + nWords.length <= qWords.length; start++) {
-      let ok = true;
-      for (let k = 0; k < nWords.length; k++) {
-        if (qWords[start + k] !== nWords[k]) {
-          ok = false;
+    for (const ingName of ingredientNames(ing)) {
+      const nWords = normalize(ingName).split(' ');
+      if (nWords.length > qWords.length) continue;
+      for (let start = 0; start + nWords.length <= qWords.length; start++) {
+        let ok = true;
+        for (let k = 0; k < nWords.length; k++) {
+          if (qWords[start + k] !== nWords[k]) {
+            ok = false;
+            break;
+          }
+        }
+        if (ok) {
+          const len = nWords.join(' ').length;
+          if (!best || len > best.len) best = { ing, len, start, words: nWords.length };
           break;
         }
-      }
-      if (ok) {
-        const len = nWords.join(' ').length;
-        if (!best || len > best.len) best = { ing, len, start, words: nWords.length };
-        break;
       }
     }
   }
@@ -53,8 +60,8 @@ export function matchIngredient(name: string, catalog: readonly Ingredient[]): I
     return { ingredient: best.ing, exact: false, extra: leftover || null };
   }
 
-  const prefixHits = rankByQuery(catalog, name, (i) => i.name).filter((i) =>
-    normalize(i.name).startsWith(q),
+  const prefixHits = rankByQuery(catalog, name, ingredientNames).filter((i) =>
+    ingredientNames(i).some((n) => normalize(n).startsWith(q)),
   );
   if (prefixHits.length === 1 && prefixHits[0]) {
     return { ingredient: prefixHits[0], exact: false, extra: null };
@@ -68,5 +75,5 @@ export function suggestIngredients(
   catalog: readonly Ingredient[],
   limit = 8,
 ): Ingredient[] {
-  return rankByQuery(catalog, query, (i) => i.name, { limit });
+  return rankByQuery(catalog, query, ingredientNames, { limit });
 }

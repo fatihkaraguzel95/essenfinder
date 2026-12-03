@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Camera, ClipboardList, ListChecks, NotebookPen, type LucideIcon } from 'lucide-react';
 import IngredientEntry, { newRowKey, type IngredientRow } from '../components/IngredientEntry';
 import ImageInput, { type ImageValue } from '../components/ImageInput';
 import { ErrorBox, Spinner } from '../components/States';
 import { getRecipe, imageUrl, removeImage, saveRecipe, uploadImage } from '../lib/api';
 import { DIFFICULTIES, RECIPE_CATEGORIES, type Difficulty, type RecipeInput } from '../lib/types';
+import { canonicalRecipeCategory, useI18n } from '../i18n';
 
 interface FormState {
   title: string;
@@ -44,6 +46,7 @@ export default function RecipeFormPage() {
   const isEdit = editId !== null && Number.isFinite(editId);
   const navigate = useNavigate();
   const formRef = useRef<HTMLFormElement>(null);
+  const { t, lang, recipeCategoryLabel, difficultyLabel } = useI18n();
 
   const [form, setForm] = useState<FormState>(EMPTY);
   const [rows, setRows] = useState<IngredientRow[]>([]);
@@ -53,6 +56,7 @@ export default function RecipeFormPage() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [titleError, setTitleError] = useState(false);
 
   useEffect(() => {
     if (!isEdit || editId === null) {
@@ -69,12 +73,12 @@ export default function RecipeFormPage() {
       .then((r) => {
         if (!active) return;
         if (!r) {
-          setLoadError('Tarif bulunamadı.');
+          setLoadError(t('form.notFound'));
           return;
         }
         setForm({
           title: r.title,
-          category: r.category ?? '',
+          category: recipeCategoryLabel(r.category),
           difficulty: r.difficulty ?? '',
           servings: r.servings?.toString() ?? '',
           prep: r.prep_minutes?.toString() ?? '',
@@ -97,11 +101,12 @@ export default function RecipeFormPage() {
         const url = imageUrl(r.image_path);
         setImage(r.image_path && url ? { kind: 'existing', path: r.image_path, url } : { kind: 'none' });
       })
-      .catch((e: unknown) => active && setLoadError(e instanceof Error ? e.message : 'Tarif yüklenemedi'))
+      .catch((e: unknown) => active && setLoadError(e instanceof Error ? e.message : t('err.recipe')))
       .finally(() => active && setLoading(false));
     return () => {
       active = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isEdit, editId]);
 
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) => setForm((f) => ({ ...f, [key]: value }));
@@ -110,7 +115,7 @@ export default function RecipeFormPage() {
   const submit = async () => {
     if (savingRef.current) return;
     if (!form.title.trim()) {
-      setSaveError('Lütfen tarif adını yazın.');
+      setTitleError(true);
       formRef.current?.querySelector<HTMLInputElement>('#title')?.focus();
       return;
     }
@@ -126,7 +131,7 @@ export default function RecipeFormPage() {
       }
       const input: RecipeInput = {
         title: form.title.trim(),
-        category: emptyToNull(form.category),
+        category: emptyToNull(lang === 'de' ? canonicalRecipeCategory(form.category) : form.category),
         difficulty: form.difficulty || null,
         servings: toInt(form.servings) || null,
         prep_minutes: toInt(form.prep),
@@ -153,7 +158,7 @@ export default function RecipeFormPage() {
       navigate(`/tarif/${savedId}`);
     } catch (e) {
       if (uploadedPath) await removeImage(uploadedPath).catch(() => undefined);
-      setSaveError(e instanceof Error ? e.message : 'Kaydedilemedi');
+      setSaveError(e instanceof Error ? e.message : t('form.saveFailed'));
       savingRef.current = false;
       setSaving(false);
     }
@@ -178,7 +183,7 @@ export default function RecipeFormPage() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  if (loading) return <Spinner label="Tarif yükleniyor…" />;
+  if (loading) return <Spinner label={t('detail.loading')} />;
   if (loadError) return <ErrorBox message={loadError} />;
 
   return (
@@ -191,32 +196,46 @@ export default function RecipeFormPage() {
           e.preventDefault();
         }
       }}
-      className="space-y-6 max-w-4xl mx-auto"
+      className="mx-auto max-w-4xl space-y-6"
+      noValidate
     >
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-3xl font-bold flex-1">{isEdit ? 'Tarifi düzenle' : 'Yeni tarif'}</h1>
-        <span className="text-xs text-stone-400 hidden sm:inline">Ctrl+Enter ile kaydet</span>
+      <div className="flex flex-wrap items-end gap-3">
+        <h1 className="flex-1 text-4xl font-extrabold">{isEdit ? t('form.titleEdit') : t('form.titleNew')}</h1>
+        <kbd className="hidden rounded-lg bg-white px-2 py-1 font-sans text-xs font-semibold text-stone-600 ring-1 ring-line sm:inline">
+          {t('form.shortcut')}
+        </kbd>
       </div>
 
-      <div className="card p-5 space-y-4">
+      <Section icon={NotebookPen} title={t('form.basics')}>
         <div>
           <label className="label" htmlFor="title">
-            Tarif adı *
+            {t('form.name')} <span className="text-brand-700" aria-hidden>*</span>
+            <span className="sr-only"> ({t('form.required')})</span>
           </label>
           <input
             id="title"
-            className="input text-lg"
+            className={`input !min-h-12 text-lg ${titleError ? '!border-red-500 focus:!ring-red-100' : ''}`}
             value={form.title}
-            onChange={(e) => set('title', e.target.value)}
-            placeholder="ör. Mercimek Çorbası"
+            onChange={(e) => {
+              set('title', e.target.value);
+              if (e.target.value.trim()) setTitleError(false);
+            }}
+            placeholder={t('form.namePlaceholder')}
             autoFocus={!isEdit}
             required
+            aria-invalid={titleError}
+            aria-describedby={titleError ? 'title-error' : undefined}
           />
+          {titleError && (
+            <p id="title-error" className="mt-1.5 text-sm font-medium text-red-700" role="alert">
+              {t('form.nameRequired')}
+            </p>
+          )}
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-          <div className="col-span-2 sm:col-span-2">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-6">
+          <div className="col-span-2 sm:col-span-3">
             <label className="label" htmlFor="category">
-              Kategori
+              {t('form.category')}
             </label>
             <input
               id="category"
@@ -224,17 +243,17 @@ export default function RecipeFormPage() {
               list="recipe-categories"
               value={form.category}
               onChange={(e) => set('category', e.target.value)}
-              placeholder="ör. Çorba"
+              placeholder={t('form.categoryPlaceholder')}
             />
             <datalist id="recipe-categories">
               {RECIPE_CATEGORIES.map((c) => (
-                <option key={c} value={c} />
+                <option key={c} value={recipeCategoryLabel(c)} />
               ))}
             </datalist>
           </div>
-          <div>
+          <div className="col-span-2 sm:col-span-3">
             <label className="label" htmlFor="difficulty">
-              Zorluk
+              {t('form.difficulty')}
             </label>
             <select
               id="difficulty"
@@ -245,67 +264,87 @@ export default function RecipeFormPage() {
               <option value="">—</option>
               {DIFFICULTIES.map((d) => (
                 <option key={d} value={d}>
-                  {d}
+                  {difficultyLabel(d)}
                 </option>
               ))}
             </select>
           </div>
-          <NumberField id="servings" label="Kişi" value={form.servings} onChange={(v) => set('servings', v)} />
-          <div className="grid grid-cols-2 gap-3 col-span-2 sm:col-span-1">
-            <NumberField id="prep" label="Hazırlık dk" value={form.prep} onChange={(v) => set('prep', v)} />
-            <NumberField id="cook" label="Pişirme dk" value={form.cook} onChange={(v) => set('cook', v)} />
+          <div className="col-span-2 sm:col-span-2">
+            <NumberField id="servings" label={t('form.servings')} value={form.servings} onChange={(v) => set('servings', v)} />
+          </div>
+          <div className="sm:col-span-2">
+            <NumberField id="prep" label={t('form.prep')} value={form.prep} onChange={(v) => set('prep', v)} />
+          </div>
+          <div className="sm:col-span-2">
+            <NumberField id="cook" label={t('form.cook')} value={form.cook} onChange={(v) => set('cook', v)} />
           </div>
         </div>
-      </div>
+      </Section>
 
-      <div className="card p-5 space-y-3">
-        <h2 className="text-xl font-bold">Malzemeler</h2>
+      <Section icon={ListChecks} title={t('form.ingredients')}>
         <IngredientEntry rows={rows} onChange={setRows} />
-      </div>
+      </Section>
 
-      <div className="card p-5 space-y-3">
-        <h2 className="text-xl font-bold">Fotoğraf</h2>
+      <Section icon={Camera} title={t('form.photo')}>
         <ImageInput value={image} onChange={setImage} />
-      </div>
+      </Section>
 
-      <div className="card p-5 space-y-4">
+      <Section icon={ClipboardList} title={t('form.steps')}>
         <div>
           <label className="label" htmlFor="steps">
-            Yapılışı <span className="font-normal text-stone-400">(her satıra bir adım)</span>
+            {t('form.steps')}
           </label>
           <textarea
             id="steps"
-            className="input min-h-[180px]"
+            className="input min-h-[200px] leading-relaxed"
             value={form.steps}
             onChange={(e) => set('steps', e.target.value)}
-            placeholder={'Soğanları doğrayın.\nYağda kavurun.\n…'}
+            placeholder={t('form.stepsPlaceholder')}
+            aria-describedby="steps-help"
           />
+          <p id="steps-help" className="help">
+            {t('form.stepsHelp')}
+          </p>
         </div>
         <div>
           <label className="label" htmlFor="description">
-            Kısa açıklama
+            {t('form.description')}
           </label>
           <textarea
             id="description"
-            className="input min-h-[70px]"
+            className="input min-h-[80px]"
             value={form.description}
             onChange={(e) => set('description', e.target.value)}
-            placeholder="İsteğe bağlı"
+            placeholder={t('form.descriptionPlaceholder')}
           />
         </div>
-      </div>
+      </Section>
 
       {saveError && <ErrorBox message={saveError} />}
 
-      <div className="sticky bottom-0 -mx-4 px-4 py-3 bg-cream/95 backdrop-blur border-t border-stone-100 flex gap-3 justify-end">
+      <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-20 -mx-4 flex justify-end gap-3 border-t border-line bg-cream/95 px-4 py-3 backdrop-blur-md sm:bottom-0 sm:mx-0 sm:rounded-2xl sm:border sm:px-4">
         <Link to={isEdit ? `/tarif/${editId}` : '/'} className="btn-ghost">
-          Vazgeç
+          {t('common.cancel')}
         </Link>
-        <button type="submit" className="btn-primary min-w-[8rem]" disabled={saving}>
-          {saving ? 'Kaydediliyor…' : 'Kaydet'}
+        <button type="submit" className="btn-primary min-w-[9rem]" disabled={saving}>
+          {saving ? t('form.saving') : t('form.save')}
         </button>
       </div>
     </form>
+  );
+}
+
+function Section({ icon: Icon, title, children }: { icon: LucideIcon; title: string; children: ReactNode }) {
+  return (
+    <section className="card space-y-5 p-5 sm:p-6">
+      <h2 className="flex items-center gap-2.5 text-2xl font-bold">
+        <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand-50 text-brand-700">
+          <Icon className="h-5 w-5" aria-hidden />
+        </span>
+        {title}
+      </h2>
+      {children}
+    </section>
   );
 }
 
@@ -330,7 +369,7 @@ function NumberField({
         type="number"
         inputMode="numeric"
         min={0}
-        className="input"
+        className="input tabular-nums"
         value={value}
         onChange={(e) => onChange(e.target.value)}
       />

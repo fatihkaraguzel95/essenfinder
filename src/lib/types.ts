@@ -5,12 +5,14 @@ export const DIFFICULTIES: readonly Difficulty[] = ['Kolay', 'Orta', 'Zor'];
 export interface IngredientCategory {
   id: number;
   name: string;
+  name_de: string | null;
   sort_order: number;
 }
 
 export interface Ingredient {
   id: number;
   name: string;
+  name_de: string | null;
   category_id: number | null;
   is_staple: boolean;
 }

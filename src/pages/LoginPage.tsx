@@ -1,14 +1,18 @@
 import { useState, type FormEvent } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { ChefHat, Eye, EyeOff, TriangleAlert } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useI18n } from '../i18n';
 
 export default function LoginPage() {
   const { user, signIn } = useAuth();
+  const { t } = useI18n();
   const navigate = useNavigate();
   const location = useLocation();
   const from = (location.state as { from?: string } | null)?.from ?? '/tarif-ekle';
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -22,22 +26,25 @@ export default function LoginPage() {
       await signIn(email, password);
       navigate(from, { replace: true });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Giriş yapılamadı');
+      setError(err instanceof Error ? err.message : t('login.failed'));
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <div className="max-w-sm mx-auto mt-8">
-      <form onSubmit={onSubmit} className="card p-6 space-y-4">
+    <div className="mx-auto mt-6 max-w-md sm:mt-12">
+      <form onSubmit={onSubmit} className="card space-y-5 p-6 sm:p-8">
         <div>
-          <h1 className="text-2xl font-bold">Giriş yap</h1>
-          <p className="text-sm text-stone-500">Tarif eklemek ve düzenlemek için giriş yapın.</p>
+          <span className="mb-4 grid h-12 w-12 place-items-center rounded-2xl bg-brand-700 text-white">
+            <ChefHat className="h-6 w-6" aria-hidden />
+          </span>
+          <h1 className="text-3xl font-extrabold">{t('login.title')}</h1>
+          <p className="mt-1 text-[15px] text-stone-600">{t('login.text')}</p>
         </div>
         <div>
           <label className="label" htmlFor="email">
-            E-posta
+            {t('login.email')}
           </label>
           <input
             id="email"
@@ -52,21 +59,37 @@ export default function LoginPage() {
         </div>
         <div>
           <label className="label" htmlFor="password">
-            Şifre
+            {t('login.password')}
           </label>
-          <input
-            id="password"
-            type="password"
-            autoComplete="current-password"
-            className="input"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
+          <div className="relative">
+            <input
+              id="password"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="current-password"
+              className="input !pr-12"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+            <button
+              type="button"
+              className="btn-icon absolute right-0 top-1/2 -translate-y-1/2"
+              aria-label={showPassword ? t('login.hidePassword') : t('login.showPassword')}
+              aria-pressed={showPassword}
+              onClick={() => setShowPassword((v) => !v)}
+            >
+              {showPassword ? <EyeOff className="h-5 w-5" aria-hidden /> : <Eye className="h-5 w-5" aria-hidden />}
+            </button>
+          </div>
         </div>
-        {error && <p className="text-sm text-red-700 bg-red-50 rounded-xl p-2">{error}</p>}
-        <button type="submit" className="btn-primary w-full" disabled={busy}>
-          {busy ? 'Giriş yapılıyor…' : 'Giriş yap'}
+        {error && (
+          <p className="flex items-start gap-2 rounded-xl bg-red-50 p-3 text-sm text-red-800 ring-1 ring-red-200" role="alert">
+            <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+            {error}
+          </p>
+        )}
+        <button type="submit" className="btn-primary w-full !min-h-12" disabled={busy}>
+          {busy ? t('login.busy') : t('login.submit')}
         </button>
       </form>
     </div>

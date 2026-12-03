@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
 import { getSupabase } from '../lib/supabase';
+import { t } from '../i18n';
 
 interface AuthState {
   session: Session | null;
@@ -40,10 +41,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { error } = await getSupabase().auth.signInWithPassword({ email: email.trim(), password });
     if (error) {
       if (/invalid login credentials/i.test(error.message)) {
-        throw new Error('E-posta ya da şifre hatalı.');
+        throw new Error(t('err.auth.invalid'));
       }
       if (/email not confirmed/i.test(error.message)) {
-        throw new Error('E-posta adresi henüz doğrulanmamış.');
+        throw new Error(t('err.auth.unconfirmed'));
       }
       throw new Error(`Giriş yapılamadı: ${error.message}`);
     }

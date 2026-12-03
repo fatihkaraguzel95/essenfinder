@@ -1,17 +1,25 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
-import Header from './components/Header';
+import Header, { MobileNav } from './components/Header';
 import RequireAuth from './components/RequireAuth';
 import RecipesPage from './pages/RecipesPage';
 import RecipeDetailPage from './pages/RecipeDetailPage';
 import PantryPage from './pages/PantryPage';
 import RecipeFormPage from './pages/RecipeFormPage';
 import LoginPage from './pages/LoginPage';
+import { useI18n } from './i18n';
 
 export default function App() {
+  const { t } = useI18n();
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="flex min-h-dvh flex-col">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-white focus:px-4 focus:py-2 focus:shadow-lift"
+      >
+        {t('app.skip')}
+      </a>
       <Header />
-      <main className="flex-1 w-full max-w-6xl mx-auto px-4 py-6">
+      <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 pb-28 pt-6 sm:px-6 sm:pb-12">
         <Routes>
           <Route path="/" element={<RecipesPage />} />
           <Route path="/tarif/:id" element={<RecipeDetailPage />} />
@@ -36,9 +44,10 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
-      <footer className="text-center text-xs text-stone-400 py-6">
-        EssenFinder · Elindekiyle ne pişirsem?
+      <footer className="hidden border-t border-line py-6 text-center text-sm text-stone-600 sm:block">
+        <span className="font-display font-semibold text-stone-800">EssenFinder</span> · {t('app.tagline')}
       </footer>
+      <MobileNav />
     </div>
   );
 }

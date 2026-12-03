@@ -69,7 +69,7 @@ const catalog: Ingredient[] = [
   'Yeşil mercimek',
   'Ispanak',
   'İncir',
-].map((name, i) => ({ id: i + 1, name, category_id: 1, is_staple: false }));
+].map((name, i) => ({ id: i + 1, name, name_de: null, category_id: 1, is_staple: false }));
 
 const names = (list: Ingredient[]) => list.map((i) => i.name);
 
@@ -130,5 +130,16 @@ describe('matchIngredient', () => {
     expect(matchIngredient('', catalog)).toBeNull();
     // Belirsiz baştan eşleşme ("do" → çok aday) null döner
     expect(matchIngredient('do', catalog)).toBeNull();
+  });
+});
+
+describe('rankByQuery (çok adlı)', () => {
+  it('Almanca adla da bulur', () => {
+    const items = [
+      { name: 'Domates', de: 'Tomate' },
+      { name: 'Soğan', de: 'Zwiebel' },
+    ];
+    expect(rankByQuery(items, 'zwie', (i) => [i.name, i.de]).map((i) => i.name)).toEqual(['Soğan']);
+    expect(rankByQuery(items, 'dom', (i) => [i.name, i.de]).map((i) => i.name)).toEqual(['Domates']);
   });
 });

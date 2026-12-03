@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 /**
  * Görseli tarayıcıda yeniden boyutlandırıp JPEG'e çevirir.
  * Uzun kenar en fazla `maxSize` piksel olur; küçük görseller büyütülmez.
@@ -8,12 +9,12 @@ export async function resizeImage(
   quality = 0.85,
 ): Promise<Blob> {
   if (!file.type.startsWith('image/')) {
-    throw new Error('Lütfen bir görsel dosyası seçin.');
+    throw new Error(t('err.image.notImage'));
   }
   const source = await loadImage(file);
   try {
     const { width, height } = source;
-    if (!width || !height) throw new Error('Görsel okunamadı.');
+    if (!width || !height) throw new Error(t('err.image.read'));
     const scale = Math.min(1, maxSize / Math.max(width, height));
     const w = Math.max(1, Math.round(width * scale));
     const h = Math.max(1, Math.round(height * scale));
@@ -22,7 +23,7 @@ export async function resizeImage(
     canvas.width = w;
     canvas.height = h;
     const ctx = canvas.getContext('2d');
-    if (!ctx) throw new Error('Tarayıcınız görsel işlemeyi desteklemiyor.');
+    if (!ctx) throw new Error(t('err.image.canvas'));
     // Şeffaf PNG'ler için beyaz zemin
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, w, h);
@@ -32,7 +33,7 @@ export async function resizeImage(
 
     return await new Promise<Blob>((resolve, reject) => {
       canvas.toBlob(
-        (blob) => (blob ? resolve(blob) : reject(new Error('Görsel dönüştürülemedi.'))),
+        (blob) => (blob ? resolve(blob) : reject(new Error(t('err.image.convert')))),
         'image/jpeg',
         quality,
       );
@@ -64,7 +65,7 @@ async function loadImage(file: Blob): Promise<LoadedImage> {
     const img = await new Promise<HTMLImageElement>((resolve, reject) => {
       const el = new Image();
       el.onload = () => resolve(el);
-      el.onerror = () => reject(new Error('Görsel açılamadı. Desteklenmeyen bir format olabilir.'));
+      el.onerror = () => reject(new Error(t('err.image.open')));
       el.src = objectUrl;
     });
     return {

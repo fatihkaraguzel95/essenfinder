@@ -20,7 +20,8 @@ Elindeki malzemelerle yapabileceğin tarifleri bulan, tarif eklemeyi olabildiği
   - Fotoğraf: sürükle-bırak, tıkla ya da panodan yapıştır (Ctrl+V). Yüklemeden önce tarayıcıda en fazla 1600 px JPEG’e (kalite 0,85) küçültülür. Fotoğraf değiştirilince/kaldırılınca ya da tarif silinince eski dosya depodan silinir.
   - Ctrl+Enter ile kaydet.
 - **~390 malzemelik hazır katalog** (12 kategori), temel malzemeler işaretli.
-- Mobil uyumlu arayüz, tüm metinler Türkçe.
+- **İki dil**: Uygulama varsayılan olarak **Almanca** açılır; üst menüdeki `DE | TR` düğmesiyle Türkçeye geçilir (seçim tarayıcıda saklanır). Tüm malzeme ve kategori adlarının Almancası vardır; arama her iki dilde çalışır (`Zwiebel` ya da `soğan`). Malzeme girişinde Almanca birimler de tanınır (`200 g Mehl`, `2 EL Öl`, `1 Bund Petersilie`). Tarif başlığı ve adımları yazıldığı dilde gösterilir.
+- Mobil uyumlu arayüz (mobilde alt gezinme çubuğu).
 
 ## Teknolojiler
 
@@ -30,7 +31,8 @@ Vite + React 18 + TypeScript (strict) + Tailwind CSS + react-router-dom + Supaba
 
 1. **Proje oluşturun**: [supabase.com/dashboard](https://supabase.com/dashboard) → *New project*.
 2. **Şema**: *SQL Editor* → `supabase/schema.sql` dosyasının içeriğini yapıştırıp çalıştırın. Tablolar, RLS politikaları, `recipe-images` deposu (herkese açık, 10 MB sınırı, sadece JPEG/PNG/WebP) ve `match_recipes` fonksiyonu oluşturulur.
-3. **Malzeme kataloğu**: `supabase/seed_ingredients.sql` dosyasını çalıştırın.
+3. **Malzeme kataloğu**: `supabase/seed_ingredients.sql`, ardından Almanca adlar için `supabase/seed_ingredients_de.sql` dosyasını çalıştırın.
+   > Mevcut bir kurulumu güncelliyorsanız `schema.sql` (yeni `name_de` kolonu) ve `seed_ingredients_de.sql` dosyalarını yeniden çalıştırmanız yeterli. Bu adım yapılmadan uygulama çalışmaya devam eder ama malzemeler Türkçe görünür.
 4. **(İsteğe bağlı) Örnek tarifler**: `supabase/seed_sample_recipes.sql` (Menemen, Mercimek Çorbası, Kuru Fasulye, Domatesli Makarna, Omlet; fotoğrafsız).
    > Tüm SQL dosyaları tekrar çalıştırılabilir; aynı veriyi ikinci kez eklemez.
 5. **Kullanıcı oluşturun**: *Authentication → Users → Add user → Create new user*. E-posta ve şifre girin, “Auto Confirm User” seçili olsun. (Uygulamada kayıt ekranı yoktur.)
@@ -113,7 +115,7 @@ src/
   components/              Header, RecipeCard, IngredientEntry, ImageInput…
   pages/                   Sayfalar
 supabase/
-  schema.sql, seed_ingredients.sql, seed_sample_recipes.sql
+  schema.sql, seed_ingredients.sql, seed_ingredients_de.sql, seed_sample_recipes.sql
   test/                    Docker tabanlı SQL testleri
 ```
 
