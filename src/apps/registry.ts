@@ -19,7 +19,7 @@ export interface AppEntry {
 export const APPS: AppEntry[] = [
   {
     id: 'essenfinder',
-    path: '/',
+    path: '/tarifler',
     icon: ChefHat,
     name: 'EssenFinder',
     descKey: 'apps.essenfinder.desc',

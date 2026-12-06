@@ -12,14 +12,14 @@ export default function SettingsPage() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="text-3xl font-bold sm:text-4xl">{t('settings.title')}</h1>
-      <p className="mt-2 text-stone-600">{t('settings.lead')}</p>
+      <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{t('settings.title')}</h1>
+      <p className="mt-2 text-slate-600">{t('settings.lead')}</p>
 
       <div className="mt-8 space-y-4">
         <Section icon={LayoutGrid} title={t('settings.apps')} lead={t('settings.appsLead')}>
           <Link
-            to="/uygulamalar"
-            className="group flex min-h-14 items-center gap-3 rounded-2xl bg-brand-700 px-5 text-white shadow-sm transition duration-200 hover:bg-brand-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+            to="/"
+            className="group flex min-h-14 items-center gap-3 rounded-2xl bg-slate-900 px-5 text-white shadow-sm transition duration-200 hover:bg-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2"
           >
             <LayoutGrid className="h-5 w-5" aria-hidden />
             <span className="flex-1 text-base font-bold">{t('settings.switch')}</span>
@@ -35,8 +35,8 @@ export default function SettingsPage() {
           {user ? (
             <div className="flex flex-wrap items-center gap-3">
               <div className="min-w-0 flex-1">
-                <p className="text-sm text-stone-600">{t('settings.signedInAs')}</p>
-                <p className="truncate font-semibold text-stone-900">{user.email}</p>
+                <p className="text-sm text-slate-600">{t('settings.signedInAs')}</p>
+                <p className="truncate font-semibold text-slate-900">{user.email}</p>
               </div>
               <button
                 type="button"
@@ -52,8 +52,8 @@ export default function SettingsPage() {
             </div>
           ) : (
             <div className="flex flex-wrap items-center gap-3">
-              <p className="flex-1 text-[15px] text-stone-600">{t('settings.notSignedIn')}</p>
-              <Link to="/giris" state={{ from: '/ayarlar' }} className="btn-primary">
+              <p className="flex-1 text-[15px] text-slate-600">{t('settings.notSignedIn')}</p>
+              <Link to="/giris" state={{ from: '/ayarlar' }} className="hub-btn-primary">
                 <LogIn className="h-4 w-4" aria-hidden />
                 {t('nav.login')}
               </Link>
@@ -67,14 +67,14 @@ export default function SettingsPage() {
 
 function Section({ icon: Icon, title, lead, children }: { icon: LucideIcon; title: string; lead?: string; children: ReactNode }) {
   return (
-    <section className="card p-5 sm:p-6">
+    <section className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:p-6">
       <div className="mb-4 flex items-start gap-3">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-700">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-slate-100 text-slate-800">
           <Icon className="h-5 w-5" aria-hidden />
         </span>
         <div>
           <h2 className="text-xl font-bold">{title}</h2>
-          {lead && <p className="text-[15px] text-stone-600">{lead}</p>}
+          {lead && <p className="text-[15px] text-slate-600">{lead}</p>}
         </div>
       </div>
       {children}

@@ -41,7 +41,7 @@ export default function RecipeDetailPage() {
   if (recipe === null)
     return (
       <EmptyState title={t('detail.notFound')}>
-        <Link to="/" className="btn-secondary mt-3">
+        <Link to="/tarifler" className="btn-secondary mt-3">
           <ArrowLeft className="h-4 w-4" aria-hidden />
           {t('detail.back')}
         </Link>
@@ -82,7 +82,7 @@ export default function RecipeDetailPage() {
 
   return (
     <article className="space-y-8">
-      <Link to="/" className="inline-flex min-h-11 items-center gap-2 rounded-xl text-[15px] font-semibold text-stone-700 hover:text-brand-800">
+      <Link to="/tarifler" className="inline-flex min-h-11 items-center gap-2 rounded-xl text-[15px] font-semibold text-stone-700 hover:text-brand-800">
         <ArrowLeft className="h-4 w-4" aria-hidden />
         {t('detail.back')}
       </Link>

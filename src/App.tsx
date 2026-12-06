@@ -8,21 +8,40 @@ import PantryPage from './pages/PantryPage';
 import RecipeFormPage from './pages/RecipeFormPage';
 import LoginPage from './pages/LoginPage';
 import SettingsPage from './pages/SettingsPage';
-import AppsPage from './pages/AppsPage';
+import HomePage from './pages/HomePage';
+import HubShell from './components/HubShell';
 import { Spinner } from './components/States';
 import { IngredientsProvider } from './context/IngredientsContext';
 import { rememberApp } from './apps/registry';
 import { useI18n } from './i18n';
+import { BRAND } from './brand';
 
 const HandwerkerApp = lazy(() => import('./apps/handwerker/HandwerkerApp'));
 const CartApp = lazy(() => import('./apps/cart/CartApp'));
 const TimelineApp = lazy(() => import('./apps/timeline/TimelineApp'));
 
-/** Uygulama seçici ve her uygulama kendi kabuğunda çalışır; giriş ortak. */
+/** Ana sayfa uygulamaları listeler; her uygulama kendi kabuğunda çalışır. Giriş ve ayarlar ortak. */
 export default function App() {
   return (
     <Routes>
-      <Route path="/uygulamalar" element={<AppsPage />} />
+      <Route path="/" element={<HomePage />} />
+      <Route path="/uygulamalar" element={<Navigate to="/" replace />} />
+      <Route
+        path="/giris"
+        element={
+          <HubShell>
+            <LoginPage />
+          </HubShell>
+        }
+      />
+      <Route
+        path="/ayarlar"
+        element={
+          <HubShell>
+            <SettingsPage />
+          </HubShell>
+        }
+      />
       <Route
         path="/handwerker"
         element={
@@ -74,8 +93,14 @@ function Remember({ id, children }: { id: string; children: JSX.Element }) {
 
 function EssenFinderShell() {
   const { t } = useI18n();
+  useEffect(() => {
+    document.title = 'EssenFinder';
+    return () => {
+      document.title = BRAND;
+    };
+  }, []);
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="flex min-h-dvh flex-col bg-cream">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-white focus:px-4 focus:py-2 focus:shadow-lift"
@@ -85,11 +110,9 @@ function EssenFinderShell() {
       <Header />
       <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 pb-28 pt-6 sm:px-6 sm:pb-12">
         <Routes>
-          <Route path="/" element={<RecipesPage />} />
+          <Route path="/tarifler" element={<RecipesPage />} />
           <Route path="/tarif/:id" element={<RecipeDetailPage />} />
           <Route path="/elimdekiler" element={<PantryPage />} />
-          <Route path="/giris" element={<LoginPage />} />
-          <Route path="/ayarlar" element={<SettingsPage />} />
           <Route
             path="/tarif-ekle"
             element={

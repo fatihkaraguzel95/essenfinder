@@ -1,4 +1,4 @@
-import { BookOpen, ChefHat, LogIn, LogOut, Plus, Settings, ShoppingBasket, type LucideIcon } from 'lucide-react';
+import { BookOpen, ChefHat, LayoutGrid, LogIn, LogOut, Plus, Settings, ShoppingBasket, type LucideIcon } from 'lucide-react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useI18n, type Lang } from '../i18n';
@@ -43,7 +43,7 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-cream/85 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
-        <Link to="/" className="flex items-center gap-2.5 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+        <Link to="/tarifler" className="flex items-center gap-2.5 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
           <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand-700 text-white shadow-sm">
             <ChefHat className="h-5 w-5" aria-hidden />
           </span>
@@ -51,7 +51,7 @@ export default function Header() {
         </Link>
 
         <nav aria-label={t('nav.main')} className="ml-4 hidden items-center gap-1 sm:flex">
-          <NavLink to="/" end className={desktopLink}>
+          <NavLink to="/tarifler" end className={desktopLink}>
             <BookOpen className="h-4 w-4" aria-hidden />
             {t('nav.recipes')}
           </NavLink>
@@ -68,6 +68,9 @@ export default function Header() {
               {t('nav.add')}
             </Link>
           )}
+          <Link to="/" className="btn-icon hidden sm:inline-flex" title={t('nav.tools')} aria-label={t('nav.tools')}>
+            <LayoutGrid className="h-5 w-5" aria-hidden />
+          </Link>
           <LanguageSwitch />
           <NavLink
             to="/ayarlar"
@@ -107,10 +110,10 @@ export function MobileNav() {
   const { user } = useAuth();
   const { t } = useI18n();
   const items: { to: string; label: string; icon: LucideIcon; end?: boolean }[] = [
-    { to: '/', label: t('nav.recipes'), icon: BookOpen, end: true },
+    { to: '/tarifler', label: t('nav.recipes'), icon: BookOpen, end: true },
     { to: '/elimdekiler', label: t('nav.pantry'), icon: ShoppingBasket },
     user ? { to: '/tarif-ekle', label: t('nav.addShort'), icon: Plus } : { to: '/giris', label: t('nav.login'), icon: LogIn },
-    { to: '/ayarlar', label: t('nav.settings'), icon: Settings },
+    { to: '/', label: t('nav.tools'), icon: LayoutGrid, end: true },
   ];
   return (
     <nav

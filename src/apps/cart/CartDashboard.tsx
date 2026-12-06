@@ -119,7 +119,7 @@ export default function CartDashboard({ user }: { user: User }) {
         </div>
         <div className="flex items-center gap-2">
           <Link
-            to="/uygulamalar"
+            to="/"
             className="text-slate-300 text-sm bg-slate-800 px-4 py-2.5 rounded-xl active:scale-95 transition-all"
           >
             Uygulamalar

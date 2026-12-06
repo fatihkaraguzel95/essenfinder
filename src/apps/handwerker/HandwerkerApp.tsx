@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { BRAND } from '../../brand';
 import { Link } from 'react-router-dom';
 import {
   CalendarClock,
@@ -69,7 +70,7 @@ export default function HandwerkerApp() {
   useEffect(() => {
     document.title = t('title');
     return () => {
-      document.title = 'EssenFinder';
+      document.title = BRAND;
     };
   }, [t]);
 
@@ -208,7 +209,7 @@ export default function HandwerkerApp() {
               <span className="hidden lg:inline">{t('calcBtn')}</span>
             </button>
             <LanguageSwitch />
-            <Link to="/uygulamalar" className="hw-btn-ghost px-3" title={t('apps')}>
+            <Link to="/" className="hw-btn-ghost px-3" title={t('apps')}>
               <LayoutGrid className="h-5 w-5" aria-hidden />
               <span className="hidden md:inline">{t('apps')}</span>
             </Link>

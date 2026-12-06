@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { BRAND } from '../../brand';
 import { Link, Route, Routes } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import CartDashboard from './CartDashboard';
@@ -11,7 +12,7 @@ export default function CartApp() {
   useEffect(() => {
     document.title = 'Einkaufsliste';
     return () => {
-      document.title = 'EssenFinder';
+      document.title = BRAND;
     };
   }, []);
 
@@ -37,7 +38,7 @@ export default function CartApp() {
           >
             Giriş yap
           </Link>
-          <Link to="/uygulamalar" className="mt-3 block text-sm text-slate-400 hover:text-white py-2">
+          <Link to="/" className="mt-3 block text-sm text-slate-400 hover:text-white py-2">
             ← Uygulamalar
           </Link>
         </div>

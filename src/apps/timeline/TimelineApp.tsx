@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { BRAND } from '../../brand';
 import { Link } from 'react-router-dom';
 import {
   CalendarRange,
@@ -199,7 +200,7 @@ export default function TimelineApp() {
   useEffect(() => {
     document.title = tx.title;
     return () => {
-      document.title = 'EssenFinder';
+      document.title = BRAND;
     };
   }, [tx.title]);
   useEffect(() => {
@@ -298,7 +299,7 @@ export default function TimelineApp() {
           </span>
           <h1 className="mr-auto text-lg font-extrabold tracking-tight">{tx.title}</h1>
           <LanguageSwitch />
-          <Link to="/uygulamalar" className="tl-btn-ghost" title={tx.apps}>
+          <Link to="/" className="tl-btn-ghost" title={tx.apps}>
             <LayoutGrid className="h-5 w-5" aria-hidden />
             <span className="hidden md:inline">{tx.apps}</span>
           </Link>
