@@ -48,6 +48,7 @@ for pass in 1 2; do
   run_sql "$SQL_DIR/seed_ingredients.sql"
   run_sql "$SQL_DIR/seed_ingredients_de.sql"
   run_sql "$SQL_DIR/seed_sample_recipes.sql"
+  run_sql "$SQL_DIR/handwerker.sql"
 done
 
 echo "== Doğrulamalar =="

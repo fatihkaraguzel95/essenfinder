@@ -26,6 +26,10 @@ as $$
 $$;
 grant execute on function auth.uid() to anon, authenticated;
 
+create table if not exists auth.users (
+  id uuid primary key
+);
+
 create schema if not exists storage;
 grant usage on schema storage to anon, authenticated;
 

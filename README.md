@@ -33,11 +33,13 @@ Vite + React 18 + TypeScript (strict) + Tailwind CSS + react-router-dom + Supaba
 2. **Şema**: *SQL Editor* → `supabase/schema.sql` dosyasının içeriğini yapıştırıp çalıştırın. Tablolar, RLS politikaları, `recipe-images` deposu (herkese açık, 10 MB sınırı, sadece JPEG/PNG/WebP) ve `match_recipes` fonksiyonu oluşturulur.
 3. **Malzeme kataloğu**: `supabase/seed_ingredients.sql`, ardından Almanca adlar için `supabase/seed_ingredients_de.sql` dosyasını çalıştırın.
    > Mevcut bir kurulumu güncelliyorsanız `schema.sql` (yeni `name_de` kolonu) ve `seed_ingredients_de.sql` dosyalarını yeniden çalıştırmanız yeterli. Bu adım yapılmadan uygulama çalışmaya devam eder ama malzemeler Türkçe görünür.
-4. **(İsteğe bağlı) Örnek tarifler**: `supabase/seed_sample_recipes.sql` (Menemen, Mercimek Çorbası, Kuru Fasulye, Domatesli Makarna, Omlet; fotoğrafsız).
+4. **Handwerker uygulaması**: `supabase/handwerker.sql` dosyasını çalıştırın. Tüm uygulamalar aynı Supabase projesini kullanır; her uygulamanın tabloları kendi önekiyle ayrılır (Handwerker: `hw_firm_status`, `hw_notes`, `hw_estimates`). Kayıtlar yalnızca sahibine görünür (RLS).
+   Uygulama seçici: *Ayarlar → Diğer uygulamalara geç* (`/uygulamalar`). Yeni uygulama `src/apps/registry.ts` dosyasına eklenir.
+5. **(İsteğe bağlı) Örnek tarifler**: `supabase/seed_sample_recipes.sql` (Menemen, Mercimek Çorbası, Kuru Fasulye, Domatesli Makarna, Omlet; fotoğrafsız).
    > Tüm SQL dosyaları tekrar çalıştırılabilir; aynı veriyi ikinci kez eklemez.
-5. **Kullanıcı oluşturun**: *Authentication → Users → Add user → Create new user*. E-posta ve şifre girin, “Auto Confirm User” seçili olsun. (Uygulamada kayıt ekranı yoktur.)
-6. **Herkese açık kaydı kapatın**: *Authentication → Sign In / Providers* → “Allow new users to sign up” seçeneğini kapatın.
-7. **Anahtarları kopyalayın**: *Project Settings → API* (ya da *Data API*) sayfasındaki **Project URL** ve **anon public** anahtarını `.env.local` dosyasına yazın:
+6. **Kullanıcı oluşturun**: *Authentication → Users → Add user → Create new user*. E-posta ve şifre girin, “Auto Confirm User” seçili olsun. (Uygulamada kayıt ekranı yoktur.)
+7. **Herkese açık kaydı kapatın**: *Authentication → Sign In / Providers* → “Allow new users to sign up” seçeneğini kapatın.
+8. **Anahtarları kopyalayın**: *Project Settings → API* (ya da *Data API*) sayfasındaki **Project URL** ve **anon public** anahtarını `.env.local` dosyasına yazın:
 
    ```bash
    cp .env.example .env.local

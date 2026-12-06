@@ -1,3 +1,4 @@
+import { lazy, Suspense, useEffect } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import Header, { MobileNav } from './components/Header';
 import RequireAuth from './components/RequireAuth';
@@ -6,9 +7,50 @@ import RecipeDetailPage from './pages/RecipeDetailPage';
 import PantryPage from './pages/PantryPage';
 import RecipeFormPage from './pages/RecipeFormPage';
 import LoginPage from './pages/LoginPage';
+import SettingsPage from './pages/SettingsPage';
+import AppsPage from './pages/AppsPage';
+import { Spinner } from './components/States';
+import { IngredientsProvider } from './context/IngredientsContext';
+import { rememberApp } from './apps/registry';
 import { useI18n } from './i18n';
 
+const HandwerkerApp = lazy(() => import('./apps/handwerker/HandwerkerApp'));
+
+/** Uygulama seçici ve her uygulama kendi kabuğunda çalışır; giriş ortak. */
 export default function App() {
+  return (
+    <Routes>
+      <Route path="/uygulamalar" element={<AppsPage />} />
+      <Route
+        path="/handwerker"
+        element={
+          <Remember id="handwerker">
+            <Suspense fallback={<Spinner />}>
+              <HandwerkerApp />
+            </Suspense>
+          </Remember>
+        }
+      />
+      <Route
+        path="*"
+        element={
+          <Remember id="essenfinder">
+            <IngredientsProvider>
+              <EssenFinderShell />
+            </IngredientsProvider>
+          </Remember>
+        }
+      />
+    </Routes>
+  );
+}
+
+function Remember({ id, children }: { id: string; children: JSX.Element }) {
+  useEffect(() => rememberApp(id), [id]);
+  return children;
+}
+
+function EssenFinderShell() {
   const { t } = useI18n();
   return (
     <div className="flex min-h-dvh flex-col">
@@ -25,6 +67,7 @@ export default function App() {
           <Route path="/tarif/:id" element={<RecipeDetailPage />} />
           <Route path="/elimdekiler" element={<PantryPage />} />
           <Route path="/giris" element={<LoginPage />} />
+          <Route path="/ayarlar" element={<SettingsPage />} />
           <Route
             path="/tarif-ekle"
             element={

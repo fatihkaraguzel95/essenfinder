@@ -194,5 +194,60 @@ do $$ begin
 end $$;
 rollback;
 
+\echo '--- Handwerker (hw_) RLS ---'
+insert into auth.users (id) values
+  ('11111111-1111-1111-1111-111111111111'), ('22222222-2222-2222-2222-222222222222')
+  on conflict do nothing;
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
+insert into public.hw_notes (firm_key, kind, body) values ('firma-a', 'note', 'A notu');
+insert into public.hw_notes (firm_key, kind, amount) values ('firma-a', 'offer', 1250);
+insert into public.hw_notes (kind, body) values ('note', 'Genel not');
+insert into public.hw_firm_status (firm_key, status) values ('firma-a', 'called');
+select pg_temp.check_that((select count(*) from public.hw_notes) = 3, 'hw: kullanıcı 1 kendi 3 notunu görüyor');
+select pg_temp.check_that(
+  (select user_id from public.hw_firm_status where firm_key = 'firma-a') = '11111111-1111-1111-1111-111111111111',
+  'hw: user_id = auth.uid()');
+do $$ begin
+  begin
+    insert into public.hw_notes (firm_key, kind, body) values ('firma-a', 'note', '   ');
+    raise exception 'TEST BAŞARISIZ: boş not eklenebildi';
+  exception when check_violation then
+    raise notice 'OK: hw boş not engelleniyor';
+  end;
+end $$;
+insert into public.hw_estimates (data) values ('{"rooms": []}');
+select pg_temp.check_that((select count(*) from public.hw_estimates) = 1, 'hw: hesap kaydı eklenebiliyor');
+set local request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
+select pg_temp.check_that((select count(*) from public.hw_notes) = 0, 'hw: kullanıcı 2 başkasının notunu görmüyor');
+select pg_temp.check_that((select count(*) from public.hw_estimates) = 0, 'hw: kullanıcı 2 başkasının hesabını görmüyor');
+update public.hw_notes set body = 'ele geçirildi';
+delete from public.hw_firm_status;
+set local request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
+select pg_temp.check_that((select count(*) from public.hw_notes where body = 'ele geçirildi') = 0, 'hw: başkasının notu güncellenemiyor');
+select pg_temp.check_that((select count(*) from public.hw_firm_status) = 1, 'hw: başkasının durumu silinemiyor');
+do $$ begin
+  begin
+    insert into public.hw_notes (user_id, kind, body) values ('22222222-2222-2222-2222-222222222222', 'note', 'sahte');
+    raise exception 'TEST BAŞARISIZ: başka kullanıcı adına not eklenebildi';
+  exception when insufficient_privilege then
+    raise notice 'OK: hw başka kullanıcı adına ekleme engelleniyor';
+  end;
+end $$;
+rollback;
+
+begin;
+set local role anon;
+do $$ begin
+  begin
+    perform 1 from public.hw_notes;
+    raise exception 'TEST BAŞARISIZ: anon hw_notes okuyabildi';
+  exception when insufficient_privilege then
+    raise notice 'OK: anon hw_notes erişemiyor';
+  end;
+end $$;
+rollback;
+
 \echo
 \echo 'TÜM TESTLER GEÇTİ'

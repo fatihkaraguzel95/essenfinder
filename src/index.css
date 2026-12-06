@@ -21,6 +21,10 @@
   a {
     touch-action: manipulation;
   }
+  /* Handwerker ve uygulama seçici kendi yazı tipini kullanır */
+  .font-jakarta :is(h1, h2, h3) {
+    font-family: inherit;
+  }
 }
 
 @layer components {
@@ -77,6 +81,50 @@
   .eyebrow {
     @apply text-xs font-bold uppercase tracking-[0.14em] text-brand-700;
   }
+
+  /* Handwerker uygulaması (kobalt/turkuaz) */
+  .hw-btn {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 text-[15px] font-semibold
+      transition duration-150 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-cobalt-500
+      focus-visible:ring-offset-2 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
+  }
+  .hw-btn-primary {
+    @apply hw-btn bg-cobalt-700 text-white shadow-sm hover:bg-cobalt-800;
+  }
+  .hw-btn-secondary {
+    @apply hw-btn bg-white text-cobalt-800 ring-1 ring-slate-200 hover:bg-cobalt-50 hover:ring-cobalt-200;
+  }
+  .hw-btn-ghost {
+    @apply hw-btn text-slate-700 hover:bg-slate-100;
+  }
+  .hw-input {
+    @apply block min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-base font-normal text-slate-900
+      placeholder:text-slate-400 transition duration-150
+      focus:border-cobalt-500 focus:outline-none focus:ring-4 focus:ring-cobalt-100 aria-[invalid=true]:border-coral-600;
+  }
+  .hw-select {
+    @apply hw-input cursor-pointer appearance-none bg-no-repeat pr-9;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 0.75rem center;
+  }
+}
+
+@keyframes hw-slide-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+@keyframes hw-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+.hw-slide {
+  animation: hw-slide-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.hw-fade {
+  animation: hw-fade-in 200ms ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Handwerker Raum Wolfsburg</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+/* VOICE everyday working tool, calm
+   IDEA a tiler's sample board: glazed tiles on white grout
+   PICTURE the list itself, under one row of cobalt and turquoise tiles
+   COLOUR white, cobalt, turquoise, coral accent; night deep cobalt
+   TYPE Figtree 800 + Figtree
+   LAYOUT tile strip, title, filters, two columns of firms; one on phones */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a1430);--ink:light-dark(#101b3b,#eef2ff);--mut:light-dark(#4c587a,#b0bbdc);--line:light-dark(#cbd3e8,#33426f);--card:light-dark(#fff,#111e42);--cob:light-dark(#1740a8,#a9c0ff);--fill:#1740a8;--tq:light-dark(#d5f3f1,#0f4650);--tqi:light-dark(#07504f,#c2f5f0);--red:#c8372d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--cob)}
+button,select,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #19a7a0;outline-offset:2px}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.strip{display:block;width:100%;height:56px}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;letter-spacing:-.02em;margin:26px 0 10px;text-wrap:balance}
+.lead{max-width:68ch;margin:0 0 20px;color:var(--mut)}
+</style>
+<svg class="strip" aria-hidden="true"><defs><pattern id="t" width="112" height="56" patternUnits="userSpaceOnUse"><rect width="112" height="56" fill="#fff"/><rect x="1" y="1" width="54" height="54" fill="#1740a8"/><path d="M28 5C36 18 38 20 51 28 38 36 36 38 28 51 20 38 18 36 5 28 18 20 20 18 28 5Z" fill="#fff"/><circle cx="28" cy="28" r="8" fill="#c8372d"/><rect x="57" y="1" width="54" height="54" fill="#19a7a0"/><path d="M57 1h20a20 20 0 0 1-20 20zM111 1v20a20 20 0 0 1-20-20zM57 55V35a20 20 0 0 1 20 20zM111 55H91a20 20 0 0 1 20-20z" fill="#fff"/><circle cx="84" cy="28" r="9" fill="#1740a8"/></pattern></defs><rect width="100%" height="56" fill="url(#t)"/></svg>
+<header class="w"><h1>Renovierungs- und Fliesenbetriebe im Raum Wolfsburg</h1>
+<p class="lead"><b>Der Filter „Türkischer Name“ richtet sich nach dem Firmen- oder Inhabernamen.</b> Er beruht nicht auf Angaben der Betriebe.</p></header>
+<style>
+.bar{background:var(--fill);color:#fff;padding-block:16px}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.seg button{min-height:44px;padding:8px 16px;border:2px solid #fff;background:transparent;color:#fff;border-radius:4px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed=true]{background:#fff;color:#1740a8}
+.f{display:grid;grid-template-columns:2fr repeat(4,minmax(0,1fr));gap:10px}
+.f label{font-size:14px;font-weight:600}
+.f input,.f select{display:block;width:100%;height:44px;margin-top:4px;padding:0 10px;border:0;border-radius:4px;background:var(--bg);color:var(--ink);font-weight:400;font-size:16px}
+@media(max-width:860px){.f{grid-template-columns:1fr 1fr}.f label:first-child{grid-column:1/-1}}
+</style>
+<section class="bar" aria-label="Filter"><div class="w">
+<div class="seg" id="seg"><button data-v="all" aria-pressed="true">Alle</button><button data-v="tr" aria-pressed="false">Türkischer Name</button><button data-v="no" aria-pressed="false">Mit Notizen</button></div>
+<div class="f"><label>Suche<input id="q" type="search" placeholder="Firma, Person, Ort"></label>
+<label>Gewerk<select id="job"><option value="">Tümü</option><option value="f">Fliesenarbeiten</option><option value="t">Fliesen- oder Fugenreparatur</option><option value="b">Badsanierung</option><option value="z">Laminat, Vinyl, Böden</option><option value="m">Malerarbeiten</option><option value="a">Trockenbau, Putz, Estrich</option><option value="k">Komplettsanierung</option></select></label>
+<label>Entfernung<select id="km"><option value="999">Tümü</option><option value="8">Bis 8 km</option><option value="20">Bis 20 km</option><option value="30">Bis 30 km</option></select></label>
+<label>Status<select id="st"><option value="">Tümü</option><option>Offen</option><option>Anrufen</option><option>Angerufen</option><option>Angebot erhalten</option><option>Aussortiert</option></select></label>
+<label>Sortierung<select id="so"><option value="tr">Türkische Namen zuerst</option><option value="km">Nächste zuerst</option><option value="r">Meiste Google-Rezensionen</option><option value="n">Nach Name</option></select></label></div></div></section>
+<style>
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-block:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border:1.5px solid var(--cob);border-radius:4px;background:transparent;color:var(--cob);font-weight:600;text-decoration:none;cursor:pointer}
+.btn.p{background:var(--fill);border-color:var(--fill);color:#fff}
+.btn:hover{text-decoration:underline}
+#list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.c{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:6px;background:var(--card);padding:18px}
+.c h2{font-size:20px;line-height:1.2;margin:0;overflow-wrap:anywhere}
+.c p{margin:0}.mut{color:var(--mut);font-size:15px}
+.tag{display:inline-block;background:var(--tq);color:var(--tqi);border-radius:3px;padding:2px 8px;font-size:14px;font-weight:600}
+.ct{display:grid;gap:4px;overflow-wrap:anywhere}
+.ct div{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.ct a{font-weight:600}
+.cp{border:0;background:none;color:var(--mut);text-decoration:underline;font-size:14px;min-height:32px;cursor:pointer}
+.warn{border-top:1px solid var(--line);padding-top:8px;font-size:15px}
+.go{display:flex;flex-wrap:wrap;gap:8px}
+.nt{margin-top:auto;border-top:1px solid var(--line);padding-top:12px;display:grid;gap:8px}
+.nt>label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-weight:600}
+.nt select{height:44px;border:1px solid var(--line);border-radius:4px;background:var(--bg);padding:0 10px;font-size:16px;font-weight:400}
+.nt textarea{width:100%;min-height:72px;resize:vertical;border:1px solid var(--line);border-radius:4px;background:var(--bg);padding:10px;font-size:16px}
+.nt ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.nt li{background:var(--tq);color:var(--tqi);border-radius:4px;padding:8px 12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.nt li div{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;font-size:14px;white-space:normal}.nt li .cp{color:inherit;min-height:44px;padding:0}
+.nt .btn{justify-self:start}
+#gen{border:1px solid var(--line);border-radius:6px;padding:16px 18px;margin-bottom:14px}#gen h2{font-size:20px;margin:0}#gen .nt{border:0;padding-top:8px}
+.out h2{color:var(--mut);text-decoration:line-through}
+.empty{grid-column:1/-1;padding:40px 0;text-align:center}
+@media(max-width:700px){#list{grid-template-columns:minmax(0,1fr)}}
+.msg{background:var(--tq);color:var(--tqi);margin-top:32px;padding-block:28px}
+.msg h2{margin:0 0 6px;font-size:24px}.msg p{max-width:68ch;margin:0 0 12px}
+.msg textarea{width:100%;max-width:760px;height:210px;padding:12px;border:1px solid currentColor;border-radius:4px;background:var(--bg);color:var(--ink);font-size:16px;display:block;margin-bottom:12px}
+footer{padding-block:24px 40px;color:var(--mut);font-size:15px}footer p{max-width:75ch}
+</style>
+<main class="w"><div class="top"><b id="cnt" aria-live="polite"></b><button class="btn" id="exp">Liste mit Notizen kopieren</button></div><section id="gen" data-n="_allgemein"><h2>Allgemeine Notizen</h2><div id="genb"></div></section><p class="mut" id="sync" role="status"></p><div id="list"></div></main>
+<section class="msg"><div class="w"><h2>Nachricht an die Betriebe</h2><p>Bitte Quadratmeter, Ort und Namen anpassen.</p>
+<textarea id="m" aria-label="Nachricht">Guten Tag,
+
+ich suche einen Fachbetrieb für die Reparatur bzw. den Austausch von Bodenfliesen in einem Wohnhaus im Raum Wolfsburg (ca. 20 m²). Eventuell kommen weitere Renovierungsarbeiten dazu.
+
+Könnten Sie sich das vor Ort ansehen und mir ein schriftliches Angebot machen?
+
+Mit freundlichen Grüßen
+Taha</textarea><button class="btn p" id="mc">Nachricht kopieren</button></div></section>
+<footer class="w"><p>Die Angaben wurden am 6. Dezember 2026 aus Google Maps, Firmenwebsites und Branchenverzeichnissen zusammengestellt. Sterne und Rezensionen stammen von Google Maps. Nummern aus Verzeichnissen können veraltet sein. Die Entfernung ist ungefähr und als Luftlinie zur Wolfsburger Innenstadt angegeben.</p><p>Status und Notizen werden privat in Ihrem Claude-Konto gespeichert und sind auf allen Geräten verfügbar, auf denen Sie angemeldet sind.</p></footer>
+<script>{
+const G='https://maps.google.com/maps?cid=',E='https://www.11880.com/suche/fliesenleger/wolfsburg';
+const D=[
+{n:'Karakas-Bau e.K.',o:'Ismail Karakas',tr:'Name des Inhabers',a:'Gerhard-Fieseler-Straße 5, 38518 Gifhorn',l:[52.4575,10.5402],g:'554850923267461657',r:4.2,c:13,j:'fa',d:'Fliesen-, Estrich- und Putzarbeiten innen und außen. Nach eigenen Angaben Fachpersonal für jeden Bereich. Seit 2015 im Handelsregister.',p:['05371 9376734','0160 96220351'],wa:'4916096220351',e:'info@karakas-bau.de',w:'https://www.karakas-bau.de/',h:'Mo–Sa 7–17 Uhr',s:'https://www.karakas-bau.de/kontakt.html'},
+{n:'HG Fliesenhandwerksbetrieb',o:'Hüseyin Gümüs',tr:'Name des Inhabers',a:'Petunienweg 5, 38518 Gifhorn',l:[52.4805,10.5663],g:'12894666747314240601',r:5,c:12,j:'ftb',d:'Fliesen, Platten und Mosaik. Von der kleinen Reparatur bis zum kompletten Badumbau, auch Entfernen alter Fliesen.',p:['0171 3619588'],h:'Mo–Sa 8–17 Uhr',x:'Name und Nummer stammen aus einem Verzeichniseintrag mit derselben Adresse. In Gifhorn gibt es auch den ähnlichen Eintrag „FliesenlegerHG“ (05371 6704118), möglicherweise derselbe Betrieb.',s:E},
+{n:'Fatih Polat Fliesen-, Platten- u. Estrichlegerei',o:'Fatih Polat',tr:'Name des Inhabers',a:'Stendaler Str. 14, 38518 Gifhorn',l:[52.47,10.55],j:'fa',d:'Fliesen-, Platten- und Estrichverlegung.',p:['05371 9359844'],x:'Unter derselben Adresse ist auch die Fliesen Mosaik GmbH eingetragen (05371 9359842).',s:E},
+{n:'Ufuk Serbest Bauunternehmer',o:'Ufuk Serbest',tr:'Name des Inhabers',a:'Im Unterdorf 38, 38527 Meine',l:[52.385,10.54],j:'f',d:'Fliesenarbeiten, Fenster- und Türeneinbau.',p:['0531 4803134'],s:E},
+{n:'Özdemir.Bau',o:'Cemalettin (Cemo) Özdemir',tr:'Name des Inhabers',a:'Cyriaksring 23, 38118 Braunschweig',l:[52.2672,10.5401],g:'10971306878024094969',r:4.8,c:18,j:'kamz',d:'Komplette Innensanierung, Rückbau alter Bäder und Fliesen, Trockenbau, Putz, Malerarbeiten, Laminat und Vinyl, Türen und Fenster. Laut Anzeige im Umkreis von 40 km tätig.',p:['0176 36180521'],w:'https://oezdemirbau.simdif.com',h:'Mo–Fr 7–18 Uhr, Sa 8–14 Uhr',x:'Nennt das Entfernen von Fliesen, aber nicht das Verlegen. Bitte nachfragen. Nummer aus einer Anzeige von 2024.',s:'https://www.auftragsbank.de/firmen/oezdemirbau/58235'},
+{n:'Kaya-Bau GmbH',tr:'Firmenname',a:'Gewerbestraße 18, 38550 Isenbüttel',l:[52.4481,10.58],g:'1463894402826058505',r:4.8,c:46,j:'at',d:'Estrich, Putz, Fugen und Baustoffe. Nach eigenen Angaben über 20 Jahre Erfahrung.',p:['05374 3395','0171 4156919'],e:'info@kaya-bau.de',w:'https://kaya-bau.de/',h:'Mo–Sa 7–17:30 Uhr',x:'Fliesenverlegung wird auf der Website nicht genannt. Geeignet, falls der Estrich unter den Fliesen beschädigt ist.',s:'https://kaya-bau.de/'},
+{n:'Malermeister Yasit',o:'Ismet Yasit',tr:'Name des Inhabers',a:'Laubenhof 19, 38104 Braunschweig',l:[52.2841,10.5661],g:'16053541156005557645',r:5,c:43,j:'m',d:'Malermeisterbetrieb. Innen- und Außenanstriche, Fassaden, Wärmedämmung.',p:['0531 2379776'],h:'Mo–Sa 7–18 Uhr',x:'Keine Fliesenarbeiten angegeben.',s:'https://www.gelbeseiten.de/gsbiz/d6f7729f-6d75-4d27-906c-875a6b4011be'},
+{n:'Malermeister E. Pakca',o:'Erol Pakca',tr:'Name des Inhabers',a:'Karl-Sprengel-Straße 22, 38112 Braunschweig',l:[52.3011,10.4372],g:'7632284019718774888',r:5,c:19,j:'m',d:'Malermeisterbetrieb, gegründet 1999. Auch Tapezierarbeiten, Fassaden und Schimmelsanierung. Der Inhaber ist Obermeister der Maler- und Lackierer-Innung Braunschweig.',p:['0531 65500'],e:'info@pakca.de',w:'https://www.pakca.de',h:'Mo–Do 7:30–16:30 Uhr, Fr 7:30–13:30 Uhr',x:'Keine Fliesenarbeiten angegeben.',s:'https://www.handwerk38.de/maler-und-lackierer-innung-braunschweig'},
+{n:'S&S Trockenbau und Entrümpelung',o:'Seymen Yassitepe',tr:'Name des Ansprechpartners',a:'Jahnstraße 27, 38118 Braunschweig',l:[52.262,10.505],j:'a',d:'Trockenbau, Spachtelarbeiten, Trocknung von Feuchtigkeitsschäden und Entrümpelung.',p:['0157 37096826'],x:'Keine Fliesenarbeiten angegeben.',s:'https://www.auftragsbank.de/firmen/ss-trockenbau-und-entruempelung/101437'},
+{n:'Fliesen Yüksek',tr:'Firmenname',a:'Gehrbusch 1, 38228 Salzgitter-Lichtenberg',l:[52.1272,10.2907],g:'6229170042467089150',r:5,c:82,j:'f',d:'Fliesenfachbetrieb. In Bewertungen wird die saubere Arbeit hervorgehoben.',p:['05341 836882'],h:'Mo–Fr 9–17 Uhr',x:'Weiter entfernt. Bitte fragen, ob der Betrieb nach Wolfsburg kommt. Nummer aus einem Verzeichniseintrag mit anderer Adresse (Burgbergstr. 64).',s:'https://www.11880.com/suche/fliese/elbe'},
+{n:'Aslan Bauunternehmen | Innenausbau',tr:'Firmenname',a:'Bahnhofstraße 23, 31224 Peine',l:[52.3196,10.2303],g:'5569913543554705540',r:5,c:6,j:'k',d:'Innenausbau und Renovierung.',h:'Mo–Do 8–17 Uhr, Fr 8–14:30 Uhr',x:'Weiter entfernt. Bitte fragen, ob der Betrieb nach Wolfsburg kommt.'},
+{n:'Fliesen Aktuell GmbH',a:'Meinstraße 91, 38448 Wolfsburg-Vorsfelde',l:[52.449,10.8472],g:'12447459499834848008',r:4.8,c:26,j:'ftb',d:'Seit 1998. Austausch von Fliesen, Erneuerung von Fugen und Silikon, Badsanierung. 450 m² Ausstellung mit rund 3.000 Fliesen.',p:['05363 706637','0171 6875145'],w:'http://www.fliesen-aktuell-wolfsburg.de',h:'Mo–Fr 9–18 Uhr',s:'https://www.11880.com/branchenbuch/wolfsburg/130731654B100183638/fliesen-aktuell-gmbh.html'},
+{n:'Trockenbau & Malerei Glasek',o:'Herr Glasek',a:'Sägerbäume 1, 38448 Wolfsburg',l:[52.4365,10.8573],g:'1057759781757122428',r:4.8,c:47,j:'fbzmak',d:'Komplettsanierung aus einer Hand: Fliesen, Bad, Malerarbeiten, Trockenbau, Böden, Fenster. Eigener Fliesenhandel.',p:['05363 9573822','01575 5768333'],wa:'4915755768333',e:'info@trockenbau-malerei-glasek.de',w:'https://www.trockenbau-malerei-glasek.de/',h:'Mo–Fr 8–16 Uhr, Sa 8–13 Uhr',s:'https://www.trockenbau-malerei-glasek.de/'},
+{n:'E.K. Fliesen',o:'Eugen Krüger',a:'Max-von-Laue-Weg 9, 38448 Wolfsburg',l:[52.4244,10.8662],g:'15356461008736117505',r:4.8,c:11,j:'f',d:'Fliesenmeisterbetrieb seit 2005. Verkauf, Beratung und Verlegung.',p:['05363 703948','0171 2073128'],e:'info@ekfliesen.de',w:'https://www.ekfliesen.de/',h:'Mo–Fr 8–18 Uhr, nach Terminvereinbarung',s:'https://www.ekfliesen.de/'},
+{n:'AC Kingbau',o:'Alfares Alan',a:'Jenaer Straße 9, 38444 Wolfsburg',l:[52.4031,10.736],g:'15133900556148500250',r:5,c:17,j:'fzmak',d:'Fliesen, Böden, Trockenbau, Putz, Malerarbeiten, Sanitär und Elektro.',p:['0176 83078845'],e:'ac.kingbau@web.de',w:'https://www.ackingbau.de/renovierung',h:'Mo–Fr 6–18 Uhr, Sa 7–16 Uhr',s:'https://www.ackingbau.de/renovierung'},
+{n:'Uka-Ausbau',o:'Herr Uka',a:'Saarstraße 3, 38440 Wolfsburg',l:[52.4235,10.7753],g:'7091437471988543029',r:4.8,c:47,j:'mza',d:'Seit 2019. Malerarbeiten, Spachteln, Tapezieren, Vinyl und Laminat, Trockenbau, Wasserschäden. Kostenlose Besichtigung, Kostenrechner auf der Website.',p:['05361 7026566'],e:'info@uka-ausbau.de',w:'https://uka-ausbau.de',h:'Mo–Fr 8–18 Uhr',x:'Keine Fliesenarbeiten angegeben.',s:'https://www.oeffnungszeitenbuch.de/filiale/Wolfsburg-Uka-Ausbau-5468509H.html'},
+{n:'Merhanaj HandwerkProfi',a:'Holzpfad 10, 38442 Wolfsburg',l:[52.4269,10.7496],g:'15869729407315038995',r:5,c:12,j:'fmk',d:'Innenausbau, Fliesen, Malerarbeiten, Montage, Garten und Umzüge.',p:['0176 80473823'],e:'b.bmerhanaj26@gmail.com',h:'Mo–Fr 7–18 Uhr, Sa 8–15 Uhr',s:E},
+{n:'Artak Fliesen',a:'Saarstraße 27A, 38440 Wolfsburg',l:[52.4244,10.7718],g:'10929299340689338189',r:4.6,c:19,j:'fb',d:'Fliesenverkauf und Verlegung, komplette Badsanierung, Beratung vor Ort.',h:'Mo–Sa 8–17 Uhr'},
+{n:'Ryszard Krupinski Fliesenleger Meister',o:'Ryszard Krupinski',a:'Meinstraße 67, 38448 Wolfsburg',l:[52.4454,10.8439],g:'3341615388452630157',r:5,c:7,j:'f',d:'Fliesenlegermeister für Wohn- und Büroräume. Montiert auch Sockelleisten. Per WhatsApp erreichbar.',h:'Mo–Fr 9–17 Uhr'},
+{n:'Fliesenfachgeschäft Gerhard Dehm GmbH',o:'Gerhard Dehm',a:'Heinenkamp 7, 38444 Wolfsburg',l:[52.3708,10.7403],g:'9660435824352824869',r:4.2,c:56,j:'ftbz',d:'Familienbetrieb in dritter Generation. Fliesenreparatur, Verlegung, Badsanierung. 1.000 m² Ausstellung.',p:['05308 93390'],e:'dehm@dehm.eu',w:'https://www.fliesen-dehm.com/',h:'Mo–Fr 10–17 Uhr, nach Terminvereinbarung',s:'https://www.fliesen-dehm.com/impressum/'},
+{n:'Thorsten Dieckwisch Fliesenleger',o:'Thorsten Dieckwisch',a:'Herrenwiese 12, 38440 Wolfsburg',l:[52.415,10.765],j:'f',d:'Fliesenleger nahe der Wolfsburger Innenstadt.',p:['05361 3089548'],s:'https://www.fliesenleger.net/wolfsburg'},
+{n:'Fliesen und Ausbau UG',a:'Bruchgartenweg 122, 38448 Wolfsburg',l:[52.44,10.84],j:'f',d:'Fliesen und Innenausbau. Laut Verzeichnis offen für Aufträge.',p:['0172 9810348'],s:'https://www.fliesenleger.net/wolfsburg'},
+{n:'Art&Design',a:'Lessingstr. 66, 38440 Wolfsburg',l:[52.4246,10.777],j:'fam',d:'Fliesen, Trockenbau und Malerarbeiten.',p:['0176 84630663'],s:E},
+{n:'Diar Bau',a:'An der Kiesgrube 1, 38448 Wolfsburg',l:[52.44,10.84],j:'fk',d:'Fliesen, Bauarbeiten und Innenausbau.',p:['0162 8581487'],s:E},
+{n:'Luck-SelBau',a:'Katthagen 25, 38446 Wolfsburg',l:[52.42,10.85],j:'f',d:'Fliesenverlegung und Schalldämmung.',p:['0178 5539322'],s:E},
+{n:'Thomas Pörschmann Fliesenlegerbetrieb',o:'Thomas Pörschmann',a:'Wendenstr. 11, 38448 Wolfsburg',l:[52.465,10.85],j:'fzm',d:'Fliesen-, Tapezier- und Bodenlegearbeiten.',p:['01516 4719465'],s:E},
+{n:'Fliesen Sommer',a:'Wendenstr. 97, 38448 Wolfsburg-Wendschott',l:[52.465,10.85],j:'f',d:'Fliesenleger.',p:['0177 5370155'],s:E},
+{n:'Dietmar Berg',o:'Dietmar Berg',a:'Diekwanne 26, 38448 Wolfsburg-Velstove',l:[52.474,10.82],j:'f',d:'Fliesenleger.',p:['0172 8603612','05363 811152'],s:E},
+{n:'Malermeister Detlef Kuhn',o:'Detlef Kuhn',a:'Rabenbergstr. 16, 38444 Wolfsburg',l:[52.406,10.784],j:'fzm',d:'Neben Malerarbeiten auch Boden- und Fliesenverlegung, Beratung und Planung.',p:['05361 8905950','0170 6453486'],e:'malermeister-kuhn@wobline.de',w:'https://www.malermeisterkuhn.de/leistungen/bodenbelaege-bodenverlegung-bodenarbeiten',s:'https://www.malermeisterkuhn.de/leistungen/bodenbelaege-bodenverlegung-bodenarbeiten'},
+{n:'Borrmann GmbH Renovieren-Sanieren-Betreuen',a:'Knüppeldamm 8a, 38442 Wolfsburg-Sandkamp',l:[52.4279,10.7548],g:'17426662968722248617',r:4.2,c:5,j:'kmz',d:'Renovierung und Sanierung, Böden, Balkone, Fassaden und Malerarbeiten.',p:['05361 307660'],h:'Mo–Do 8–15:30 Uhr',s:'https://www.dasoertliche.de/Themen/Renovieren-und-Sanieren/Wolfsburg.html'},
+{n:'Thieme GmbH & Co. KG',a:'Borsigstraße 45, 38446 Wolfsburg',l:[52.428,10.81],j:'fb',d:'Tochtergesellschaft der Stadtwerke Wolfsburg. Fliesen und Sanitär bei Badsanierungen aus einer Hand.',w:'https://thieme-wolfsburg.de/leistungen/fliesenverlegung/',s:'https://thieme-wolfsburg.de/leistungen/fliesenverlegung/'},
+{n:'Reich Bad Exklusiv Sanitärtechnik GmbH',a:'Meinstraße 49, 38448 Wolfsburg-Vorsfelde',l:[52.4438,10.8424],g:'6305532746794130047',r:4.2,c:52,j:'fb',d:'Komplette Badsanierung aus einer Hand, 3D-Planung, Fliesen und Sanitärtechnik.',h:'Mo–Do 10–17 Uhr, Fr 10–16 Uhr, nach Terminvereinbarung'},
+{n:'Wunsch-Team Service GmbH',a:'Meinstraße 34, 38448 Wolfsburg-Vorsfelde',l:[52.4419,10.841],g:'16365408986895526202',r:3.1,c:26,j:'fba',d:'Sanitär, Heizung, Fliesen und Trockenbau.',p:['05363 2338'],h:'Mo–Do 7:30–16 Uhr, Fr 7:30–12 Uhr',x:'Niedrigste Google-Bewertung in dieser Liste. Bitte die Rezensionen lesen.',s:E},
+{n:'THB Trockenbau-Holz-Bautenschutz UG',a:'Weimarer Str. 32, 38444 Wolfsburg',l:[52.4001,10.7396],g:'1636421751739695331',r:4.9,c:55,j:'az',d:'Seit 2021. Trockenbau, Dämmung, Böden, Einbau von Türen und Fenstern.',h:'Mo–Do 7:30–16:30 Uhr, Fr 7:30–12:30 Uhr',x:'Keine Fliesenarbeiten angegeben.'},
+{n:'Ahmed A.Rhaim Trockenbau',o:'Ahmed A.Rhaim',a:'Mecklenburger Str. 34, 38440 Wolfsburg',l:[52.4122,10.7482],g:'10999027766542955050',r:4.9,c:14,j:'ak',d:'Meisterbetrieb mit über 40 Jahren Erfahrung. Trockenbau, Putz, Dämmung, Innenausbau.',h:'Mo–Do 8–17 Uhr, Fr–Sa 8–15 Uhr',x:'Keine Fliesenarbeiten angegeben.'},
+{n:'N-A Bodenverlegung',a:'Wellekamp 27, 38440 Wolfsburg',l:[52.4265,10.7727],g:'15295820362453575314',r:5,c:25,j:'z',d:'Laminat und Vinyl zum Festpreis, Parkettschleifen, Treppenverkleidung.',h:'Mo, Mi–Sa 8–21 Uhr, Di 8–20 Uhr',x:'Keine Fliesenarbeiten angegeben.'},
+{n:'Bodenprofis38',a:'Laischeweg 8a, 38554 Weyhausen',l:[52.4646,10.7208],g:'6221680087858145361',r:5,c:26,j:'z',d:'Bodenbeläge, Sockelleisten und Parkettschleifen.',h:'Mo–Fr 9–17 Uhr',x:'Keine Fliesenarbeiten angegeben.'},
+{n:'Fliesen-Hiemann',o:'Norman Hiemann',a:'Alte Braunschweiger Str. 40, 38165 Lehre-Flechtorf',l:[52.3543,10.7079],g:'9221990271221051970',r:4.8,c:35,j:'fb',d:'Meisterbetrieb seit 1995. Bad, Küche, Terrasse, Entfernen alter Fliesen. Mit Ausstellung.',p:['05308 921427'],h:'Mo–Fr 9–17 Uhr',s:E},
+{n:'Benjamin Ortlieb Dienstleistungen',o:'Benjamin Ortlieb',a:'Wipperring 3, 38471 Rühen-Brechtorf',l:[52.473,10.9],j:'fba',d:'Fliesenarbeiten, Badsanierung und Trockenbau im Großraum Wolfsburg.',p:['0176 63270109'],e:'info@benjamin-ortlieb-dienstleistungen.de',w:'https://www.benjamin-ortlieb-dienstleistungen.de/',s:'https://www.benjamin-ortlieb-dienstleistungen.de/'},
+{n:'Siliconfugen Technik Schneider',a:'Mozartweg 3, 38471 Rühen',l:[52.487,10.887],j:'t',d:'Spezialist für Silikonfugen. Im Verzeichnis auch unter Fliesenleger und Gipser geführt.',p:['05367 978313'],s:E},
+{n:'Al-Haus GmbH',a:'Wilhelm-Raabe-Str. 68, 38471 Rühen',l:[52.487,10.887],j:'fmk',d:'Fliesen, Malerarbeiten und Innenausbau.',p:['0176 70038051'],s:E},
+{n:'SD Fliesenleger',a:'Birkenweg 3, 38479 Tappenbeck',l:[52.472,10.737],j:'f',d:'Fliesenleger.',p:['0163 9840035'],s:E},
+{n:'Fliesenlegerei Osloß GmbH',a:'Hauptstr. 36, 38557 Osloß',l:[52.469,10.68],j:'f',d:'Fliesenlegerbetrieb.',p:['01514 2032487'],s:E},
+{n:'Matthias Lamprecht Fliesenlegermeister',o:'Matthias Lamprecht',a:'Am Dannebusch 7, 38476 Barwedel',l:[52.522,10.775],j:'f',d:'Fliesenlegermeister.',p:['05366 961805'],s:E},
+{n:'Grubba Sanitärtechnik',a:'Jungfernstieg 3, 38458 Velpke',l:[52.4065,10.9373],g:'13175803046061042008',r:5,c:57,j:'b',d:'Komplette Badsanierung, 3D-Planung, Sanitär, Trocknung von Wasserschäden. Per WhatsApp erreichbar.',h:'Mo–Do 8–18 Uhr, Fr 8–15 Uhr'},
+{n:'Ackermann Bau GmbH',a:'Malerstraße 21, 38550 Isenbüttel',l:[52.4502,10.5817],g:'911200820805509835',r:5,c:33,j:'fmzak',d:'Über 25 Jahre Erfahrung, eigenes Team. Fliesen (mit Ausstellung), Malerarbeiten, Böden, Mauerwerk. Auch in Wolfsburg tätig.',p:['05374 671587'],w:'https://ackermann-bau.info/',s:'https://ackermann-bau.info/'},
+{n:'Fliesenlegerbetrieb Friedrich Schmidt',o:'Friedrich Schmidt',a:'Im Winkel 4E, 38518 Gifhorn',l:[52.5197,10.5414],g:'5468338806216370279',r:5,c:63,j:'ftb',d:'Seit 2019, ohne Subunternehmer. Reparatur von Fugen und Duschfliesen, staubfreies Entfernen, Komplettbäder. Auch in Wolfsburg tätig.',p:['0176 76760258'],h:'Täglich 9–19 Uhr',s:'https://web2.cylex.de/firma-home/fliesenverlegung-fliesen-u--design-6720611.html'},
+{n:'Allinone-Services Bausanierung',a:'Bäckerstraße 65, 38518 Gifhorn',l:[52.4858,10.5638],g:'1231372498851677243',r:4.9,c:24,j:'fbk',d:'Renovierung mit Schwerpunkt Fliesen: von Mosaik bis XXL, barrierefreie Bäder, Küchen, Balkone.',p:['01520 1360512'],e:'info@allinone-services.de',w:'https://allinone-services.de/',h:'Mo–Sa 7–18 Uhr',x:'Auf der eigenen Website steht als Adresse Borsigstraße 62. Vor einem Besuch bitte anrufen.',s:'https://allinone-services.de/'},
+{n:'M&A Haustechnik GmbH',a:'Am Windmühlenberg 22, 38518 Gifhorn',l:[52.4932,10.5373],g:'14031213408931444766',r:5,c:145,j:'fbak',d:'Komplettsanierung, Fliesen, Trockenbau, Fußbodenheizung. Kostenloser Beratungstermin.',p:['05371 6721245'],h:'Mo–Fr 7:30–18 Uhr, Sa 8–16 Uhr',s:'https://www.11880.com/suche/trockenbau/gifhorn'},
+{n:'ZackZack – Ihr Handwerker rund ums Haus',a:'Höhenweg 3, 38518 Gifhorn',l:[52.488,10.5391],g:'17686192735073623197',r:4.9,c:22,j:'fbzk',d:'Fliesen, Bad, Böden, Terrassen- und Balkonsanierung, Zäune und Garten. Per WhatsApp erreichbar.',h:'Mo–Fr 8–17 Uhr'},
+{n:'Keramik Fliesen GmbH',a:'Robert-Bosch-Straße 1, 38518 Gifhorn',l:[52.5064,10.5282],g:'12045562813430032048',r:4.8,c:65,j:'f',d:'Fliesen und Böden. Auch in Wolfsburg tätig.',h:'Mo–Fr 9–18 Uhr, Sa 9–13 Uhr',w:'https://www.machmal38.de/profi/gifhorn/keramik-fliesen-gmbh-701',s:'https://www.machmal38.de/region-gifhorn/handwerk-and-bau'},
+{n:'FliesenSchneider',a:'Hamburger Str. 45a, 38518 Gifhorn',l:[52.5068,10.5415],g:'4956365299071445276',r:5,c:10,j:'fta',d:'Fliesen, Mosaik, Estrich, Putz, Trockenbau, Abbruch und Silikonarbeiten.',h:'Mo–Do 8–19 Uhr, Fr–Sa 8–16 Uhr'},
+{n:'Fliesen Schacht',a:'Krümmeweg 13, 38518 Gifhorn-Wilsche',l:[52.5109,10.4812],g:'12209867469179825499',r:4.6,c:11,j:'fba',d:'Fliesen, Naturstein, Komplettbad, Estrich und Trockenbau. Mit Ausstellung.',e:'info@fliesen-schacht.com',h:'Mo–Do 8–17 Uhr, Fr 8–14 Uhr',s:'https://www.11880.com/suche/fliesenleger/gifhorn'},
+{n:'Umbaukonzept Plus',a:'Gifhorn',l:[52.48,10.55],j:'kaz',d:'Renoviert Häuser und Wohnungen komplett, Festpreis nach Aufmaß. Fliesenarbeiten über Partnerbetriebe. Auch in Wolfsburg tätig.',w:'https://umbaukonzeptplus.de/',s:'https://umbaukonzeptplus.de/'},
+{n:'Musiol Fliesen GmbH',a:'Im Sommerfeld 2B, 38304 Wolfenbüttel-Halchter',l:[52.1454,10.5458],g:'13321997795677211540',r:4.6,c:16,j:'ftb',d:'Fliesenreparatur ohne Austausch: Schadstellen werden aufgefüllt und farblich angepasst. Auch in Wolfsburg tätig.',w:'https://www.musiol-fliesen.de/',h:'Mo–Do 7–18 Uhr, Fr 7–14 Uhr',s:'https://www.musiol-fliesen.de/'}
+];
+const J={f:'Fliesen',t:'Reparatur',b:'Bad',z:'Böden',m:'Malerarbeiten',a:'Trockenbau, Putz, Estrich',k:'Komplettsanierung'},ST=['Offen','Anrufen','Angerufen','Angebot erhalten','Aussortiert'],OLD=['Bakılmadı','Aranacak','Arandı','Teklif alındı','Elendi'];
+const $=i=>document.getElementById(i),K='wob-tadilat';let S={},mode='all';
+const key=n=>n.replace(/[^A-Za-z0-9]+/g,'-'),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+try{S=JSON.parse(localStorage.getItem(K))||{};for(const k in S){const v=S[k],o=OLD.indexOf(v.st);if(o>=0)v.st=ST[o];if(v.no){(v.notes=v.notes||[]).push({i:uid(),t:v.no,d:Date.now()})}delete v.no;delete v.ok;v.u=v.u||1}}catch{S={}}
+let col=null,bad=false;const busy={},
+keep=()=>{try{localStorage.setItem(K,JSON.stringify(S));return true}catch{return false}},
+say=t=>{$('sync').textContent=t},LOC='Notizen werden zurzeit nur in diesem Browser gespeichert.',
+push=async n=>{if(!col)return;if(busy[n]){busy[n]=2;return}busy[n]=1;try{do{busy[n]=1;await col.doc(key(n)).set(JSON.parse(JSON.stringify({n,st:S[n].st||ST[0],notes:S[n].notes||[],u:S[n].u})))}while(busy[n]===2);if(bad){bad=false;say('')}}catch{bad=true;say('Speichern im Konto fehlgeschlagen. '+LOC)}busy[n]=0},
+save=n=>{S[n].u=Date.now();if(!keep()&&!col)say('Speichern ist in diesem Browser nicht möglich.');push(n)};
+const esc=t=>String(t).replace(/[&<>"']/g,m=>'&#'+m.charCodeAt(0)+';'),low=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ı/g,'i');
+for(const d of D){const y=(d.l[0]-52.4227)*111.2,x=(d.l[1]-10.7865)*67.8;d.km=Math.max(1,Math.round(Math.hypot(x,y)));const q=encodeURIComponent(d.n+', '+d.a);d.map=d.g?G+d.g:'https://www.google.com/maps/search/?api=1&query='+q;d.dir='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(d.a);d.t=low([d.n,d.o||'',d.a,d.d].join(' '))}
+const tel=p=>'tel:+49'+p.replace(/\D/g,'').slice(1),cp=v=>`<button class="cp" data-cp="${esc(v)}">Kopieren</button>`;
+const li=n=>(S[n]?.notes||[]).map(x=>`<li data-i="${esc(x.i)}">${esc(x.t)}<div><span>${esc(new Date(x.d).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'}))}</span><button class="cp" data-a="ed">Bearbeiten</button><button class="cp" data-a="rm">Löschen</button></div></li>`).join('');
+const DR={},box=(n,st)=>{const id='n'+key(n),r=DR[n]||{};return `<div class="nt">${st?`<label>Status<select id="${id}s" data-k="st">${ST.map(o=>`<option ${o===(S[n]?.st||ST[0])?'selected':''}>${o}</option>`).join('')}</select></label>`:''}<ul>${li(n)}</ul><textarea id="${id}t" aria-label="Notiz" placeholder="Notiz schreiben, z. B. Preis, Termin, Eindruck">${esc(r.t||'')}</textarea><button class="btn" data-a="add">${r.i?'Änderung speichern':'Notiz hinzufügen'}</button></div>`};
+const card=(d,i)=>{const s=S[d.n]||{};return `<article class="c ${s.st==='Aussortiert'?'out':''}" data-n="${esc(d.n)}">
+<h2>${i+1}. ${esc(d.n)}</h2>${d.tr?`<p><span class="tag">Türkischer Name (${d.tr})</span></p>`:''}
+<p class="mut">${d.o?`Ansprechpartner: <b>${esc(d.o)}</b><br>`:''}${esc(d.a)}, ca. ${d.km} km${d.h?'<br>'+d.h:''}${d.r?`<br>Google: ${String(d.r).replace('.',',')} Sterne, ${d.c} Rezensionen`:''}</p>
+<p>${esc(d.d)}</p><p class="mut">${[...d.j].map(k=>J[k]).join(' · ')}</p>
+<div class="ct">${(d.p||[]).map(p=>`<div>Tel: <a href="${tel(p)}">${p}</a>${cp(p)}</div>`).join('')||`<div class="mut">Keine Telefonnummer gefunden, siehe ${d.g?'Google Maps':'Website'}.</div>`}${d.e?`<div>E-Mail: <a href="mailto:${d.e}">${d.e}</a>${cp(d.e)}</div>`:''}</div>
+${d.x?`<p class="warn"><b>Hinweis:</b> ${esc(d.x)}</p>`:''}
+<div class="go"><a class="btn p" target="_blank" rel="noopener" href="${d.map}">In Google Maps öffnen</a><a class="btn" target="_blank" rel="noopener" href="${d.dir}">Route</a>${d.wa?`<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${d.wa}">WhatsApp</a>`:''}${d.w?`<a class="btn" target="_blank" rel="noopener" href="${d.w}">Website</a>`:''}${d.s&&d.s!==d.w?`<a class="btn" target="_blank" rel="noopener" href="${d.s}">Quelle</a>`:''}</div>
+${box(d.n,1)}</article>`};
+const pick=()=>{const q=low($('q').value.trim()),j=$('job').value,k=+$('km').value,st=$('st').value,so=$('so').value;
+return D.filter(d=>{const s=S[d.n]||{};return(mode==='all'||(mode==='tr'?d.tr:s.notes?.length))&&(!q||(d.t+low((s.notes||[]).map(x=>x.t).join(' '))).includes(q))&&(!j||d.j.includes(j))&&d.km<=k&&(!st||(s.st||ST[0])===st)}).sort((a,b)=>so==='km'?a.km-b.km:so==='r'?(b.c||0)-(a.c||0):so==='n'?a.n.localeCompare(b.n,'de'):!a.tr-!b.tr)};
+const draw=()=>{const L=pick();$('cnt').textContent=L.length+(L.length===1?' Betrieb':' Betriebe');$('list').innerHTML=L.map(card).join('')||`<p class="empty">${mode==='no'?'Keine Betriebe mit Notizen für diese Auswahl.':'Keine passenden Betriebe. Bitte einen Filter zurücksetzen.'}</p>`};
+const copy=async(t,b)=>{const o=b.dataset.o||(b.dataset.o=b.textContent);try{await navigator.clipboard.writeText(t);b.textContent='Kopiert'}catch{b.textContent='Kopieren fehlgeschlagen'}setTimeout(()=>b.textContent=o,1600)};
+const B=[...$('seg').children];B[0].textContent=`Alle (${D.length})`;B[1].textContent=`Türkischer Name (${D.filter(d=>d.tr).length})`;
+$('seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.v;B.forEach(x=>x.setAttribute('aria-pressed',x===b));draw()};
+for(const i of['q','job','km','st','so'])$(i).addEventListener('input',draw);
+const M=document.querySelector('main'),fresh=c=>{const n=c.dataset.n;c.querySelector('.nt ul').innerHTML=li(n);const q=c.querySelector('.nt select');if(q)q.value=S[n]?.st||ST[0];c.classList.toggle('out',S[n]?.st==='Aussortiert')};
+M.addEventListener('input',e=>{const c=e.target.closest('[data-n]');if(!c)return;const n=c.dataset.n;if(e.target.dataset.k){(S[n]=S[n]||{}).st=e.target.value;save(n);fresh(c)}else if(e.target.matches('textarea'))(DR[n]=DR[n]||{}).t=e.target.value});
+M.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const c=b.closest('[data-n]'),n=c.dataset.n,s=S[n]=S[n]||{},N=s.notes=s.notes||[],t=c.querySelector('textarea'),ad=c.querySelector('[data-a=add]'),i=b.closest('li')?.dataset.i,a=b.dataset.a;
+if(a==='add'){const v=t.value.trim();if(!v){t.focus();return}const o=N.find(x=>x.i===DR[n]?.i);if(o)o.t=v;else N.push({i:uid(),t:v,d:Date.now()});delete DR[n];t.value='';ad.textContent='Notiz hinzufügen';save(n);fresh(c)}
+if(a==='ed'){if(t.value.trim()&&!DR[n]?.i){t.focus();say('Bitte zuerst die angefangene Notiz speichern.');return}const o=N.find(x=>x.i===i);if(!o)return;DR[n]={t:o.t,i};t.value=o.t;ad.textContent='Änderung speichern';t.focus()}
+if(a==='rm'){if(!b.dataset.y){b.dataset.y=1;b.textContent='Wirklich löschen?';setTimeout(()=>{delete b.dataset.y;b.textContent='Löschen'},4000);return}s.notes=N.filter(x=>x.i!==i);if(DR[n]?.i===i)delete DR[n].i,ad.textContent='Notiz hinzufügen';save(n);fresh(c)}});
+$('list').addEventListener('click',e=>{const b=e.target.closest('[data-cp]');if(b)copy(b.dataset.cp,b)});
+$('exp').onclick=e=>copy(pick().map(d=>{const s=S[d.n]||{};return[d.n,d.o,d.a,(d.p||[]).join(' / '),d.e,d.map,s.st||ST[0],(s.notes||[]).map(x=>x.t.replace(/\s+/g,' ')).join(' / ')].filter(Boolean).join(' | ')}).concat((S._allgemein?.notes||[]).map(x=>'Allgemein: '+x.t)).join('\n'),e.currentTarget);
+$('mc').onclick=e=>copy($('m').value,e.currentTarget);
+$('genb').innerHTML=box('_allgemein');draw();
+(async()=>{let db=null,id=null;try{db=await window.claude?.use('db');const u=await window.claude?.use('user');id=u&&await u.id()}catch{}
+if(!db||!id){say(LOC);return}
+const tm=setTimeout(()=>say('Konto zurzeit nicht erreichbar. '+LOC),10000);col=db.collection('data/users/'+id);let first=true;
+col.onSnapshot(q=>{const seen={};for(const d of q.docs){const v=d.data();if(!v||typeof v.n!=='string')continue;seen[v.n]=v.u;if(!((S[v.n]?.u||0)>=v.u)){S[v.n]={st:ST.includes(v.st)?v.st:ST[0],notes:JSON.parse(JSON.stringify(Array.isArray(v.notes)?v.notes:[])),u:v.u};const c=[...document.querySelectorAll('[data-n]')].find(x=>x.dataset.n===v.n);if(c)fresh(c)}}
+keep();if(q.metadata.fromCache)return;clearTimeout(tm);if(!bad)say('');if(first){first=false;for(const n in S)if((S[n].u||0)>(seen[n]||0))push(n)}},()=>{clearTimeout(tm);col=null;say(LOC)})})();
+}</script></body></html>

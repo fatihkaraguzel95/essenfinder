@@ -1,4 +1,4 @@
-import { BookOpen, ChefHat, LogIn, LogOut, Plus, ShoppingBasket, type LucideIcon } from 'lucide-react';
+import { BookOpen, ChefHat, LogIn, LogOut, Plus, Settings, ShoppingBasket, type LucideIcon } from 'lucide-react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useI18n, type Lang } from '../i18n';
@@ -69,6 +69,14 @@ export default function Header() {
             </Link>
           )}
           <LanguageSwitch />
+          <NavLink
+            to="/ayarlar"
+            className={({ isActive }) => `btn-icon hidden sm:inline-flex ${isActive ? 'bg-brand-100 text-brand-800' : ''}`}
+            title={t('nav.settings')}
+            aria-label={t('nav.settings')}
+          >
+            <Settings className="h-5 w-5" aria-hidden />
+          </NavLink>
           {user ? (
             <button
               type="button"
@@ -102,13 +110,14 @@ export function MobileNav() {
     { to: '/', label: t('nav.recipes'), icon: BookOpen, end: true },
     { to: '/elimdekiler', label: t('nav.pantry'), icon: ShoppingBasket },
     user ? { to: '/tarif-ekle', label: t('nav.addShort'), icon: Plus } : { to: '/giris', label: t('nav.login'), icon: LogIn },
+    { to: '/ayarlar', label: t('nav.settings'), icon: Settings },
   ];
   return (
     <nav
       aria-label={t('nav.main')}
       className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md sm:hidden"
     >
-      <ul className="mx-auto grid max-w-md grid-cols-3">
+      <ul className="mx-auto grid max-w-md grid-cols-4">
         {items.map(({ to, label, icon: Icon, end }) => (
           <li key={to}>
             <NavLink

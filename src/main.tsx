@@ -5,7 +5,6 @@ import App from './App';
 import SetupScreen from './components/SetupScreen';
 import { isSupabaseConfigured } from './lib/supabase';
 import { AuthProvider } from './context/AuthContext';
-import { IngredientsProvider } from './context/IngredientsContext';
 import { LanguageProvider } from './i18n';
 import './index.css';
 
@@ -18,9 +17,7 @@ createRoot(rootEl).render(
       {isSupabaseConfigured ? (
         <BrowserRouter>
           <AuthProvider>
-            <IngredientsProvider>
-              <App />
-            </IngredientsProvider>
+            <App />
           </AuthProvider>
         </BrowserRouter>
       ) : (
