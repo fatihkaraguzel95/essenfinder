@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Plus, Settings } from 'lucide-react';
-import { APPS, lastApp } from '../apps/registry';
+import { APPS, lastApp, type AppEntry } from '../apps/registry';
 import { LanguageSwitch } from '../components/Header';
 import { useI18n } from '../i18n';
 
@@ -9,7 +9,7 @@ import { useI18n } from '../i18n';
 export default function AppsPage() {
   const { t } = useI18n();
   const last = lastApp();
-  const back = APPS.find((a) => a.id === last) ?? APPS[0]!;
+  const back = APPS.find((a) => a.id === last && !a.external) ?? APPS[0]!;
 
   useEffect(() => {
     document.title = t('apps.title');
@@ -38,32 +38,19 @@ export default function AppsPage() {
         <p className="mt-3 max-w-xl text-lg text-stone-600">{t('apps.lead')}</p>
 
         <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {APPS.map((app) => {
-            const Icon = app.icon;
-            return (
-              <li key={app.id}>
-                <Link
-                  to={app.path}
-                  className="group flex h-full flex-col rounded-3xl bg-white p-6 shadow-soft ring-1 ring-stone-200 transition duration-200 hover:-translate-y-0.5 hover:shadow-lift focus:outline-none focus-visible:ring-2 focus-visible:ring-cobalt-500"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <span className={`grid h-14 w-14 place-items-center rounded-2xl shadow-sm ${app.tone}`}>
-                      <Icon className="h-7 w-7" aria-hidden />
-                    </span>
-                    {app.id === last && (
-                      <span className="rounded-full bg-stone-100 px-2.5 py-1 text-xs font-bold text-stone-700">{t('apps.current')}</span>
-                    )}
-                  </div>
-                  <h2 className="mt-5 font-jakarta text-xl font-bold tracking-tight text-stone-900">{app.name}</h2>
-                  <p className="mt-1.5 flex-1 text-[15px] leading-relaxed text-stone-600">{t(app.descKey)}</p>
-                  <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-stone-900">
-                    {t('apps.open')}
-                    <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" aria-hidden />
-                  </span>
+          {APPS.map((app) => (
+            <li key={app.id}>
+              {app.external ? (
+                <a href={app.path} className={CARD}>
+                  <AppCard app={app} current={app.id === last} />
+                </a>
+              ) : (
+                <Link to={app.path} className={CARD}>
+                  <AppCard app={app} current={app.id === last} />
                 </Link>
-              </li>
-            );
-          })}
+              )}
+            </li>
+          ))}
           <li className="flex flex-col items-start rounded-3xl border-2 border-dashed border-stone-200 p-6 text-stone-500">
             <span className="grid h-14 w-14 place-items-center rounded-2xl bg-stone-100">
               <Plus className="h-7 w-7" aria-hidden />
@@ -74,5 +61,29 @@ export default function AppsPage() {
         </ul>
       </main>
     </div>
+  );
+}
+
+const CARD =
+  'group flex h-full flex-col rounded-3xl bg-white p-6 shadow-soft ring-1 ring-stone-200 transition duration-200 hover:-translate-y-0.5 hover:shadow-lift focus:outline-none focus-visible:ring-2 focus-visible:ring-cobalt-500';
+
+function AppCard({ app, current }: { app: AppEntry; current: boolean }) {
+  const { t } = useI18n();
+  const Icon = app.icon;
+  return (
+    <>
+      <div className="flex items-start justify-between gap-3">
+        <span className={`grid h-14 w-14 place-items-center rounded-2xl shadow-sm ${app.tone}`}>
+          <Icon className="h-7 w-7" aria-hidden />
+        </span>
+        {current && <span className="rounded-full bg-stone-100 px-2.5 py-1 text-xs font-bold text-stone-700">{t('apps.current')}</span>}
+      </div>
+      <h2 className="mt-5 font-jakarta text-xl font-bold tracking-tight text-stone-900">{app.name}</h2>
+      <p className="mt-1.5 flex-1 text-[15px] leading-relaxed text-stone-600">{t(app.descKey)}</p>
+      <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-stone-900">
+        {t('apps.open')}
+        <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" aria-hidden />
+      </span>
+    </>
   );
 }

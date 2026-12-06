@@ -102,6 +102,28 @@
       placeholder:text-slate-400 transition duration-150
       focus:border-cobalt-500 focus:outline-none focus:ring-4 focus:ring-cobalt-100 aria-[invalid=true]:border-coral-600;
   }
+  /* Zeitplan (timeline) */
+  .tl-btn-primary {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 text-[15px] font-semibold text-white shadow-sm
+      transition hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2
+      disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .tl-btn-secondary {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-white px-4 text-[15px] font-semibold text-slate-800
+      ring-1 ring-slate-200 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500;
+  }
+  .tl-btn-ghost {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl px-3 text-[15px] font-semibold text-slate-700
+      transition hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500;
+  }
+  .tl-input {
+    @apply block min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-base font-normal text-slate-900
+      transition focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-100 aria-[invalid=true]:border-rose-500;
+  }
+  .tl-weekend {
+    background-color: rgb(241 245 249 / 0.9);
+    background-image: repeating-linear-gradient(135deg, transparent 0 5px, rgb(203 213 225 / 0.35) 5px 6px);
+  }
   .hw-select {
     @apply hw-input cursor-pointer appearance-none bg-no-repeat pr-9;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");

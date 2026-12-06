@@ -1,4 +1,4 @@
-import { ChefHat, Hammer, type LucideIcon } from 'lucide-react';
+import { CalendarRange, ChefHat, GraduationCap, Hammer, ShoppingCart, type LucideIcon } from 'lucide-react';
 import type { MessageKey } from '../i18n';
 
 /** Uygulama seçme ekranında gösterilen uygulamalar. Yeni uygulama buraya eklenir. */
@@ -12,6 +12,8 @@ export interface AppEntry {
   tone: string;
   /** Supabase'deki tablo öneki (aynı proje, ayrı tablolar). */
   tablePrefix: string;
+  /** public/ altındaki bağımsız sayfa: React Router dışında tam sayfa açılır. */
+  external?: boolean;
 }
 
 export const APPS: AppEntry[] = [
@@ -32,6 +34,36 @@ export const APPS: AppEntry[] = [
     descKey: 'apps.handwerker.desc',
     tone: 'bg-cobalt-700 text-white',
     tablePrefix: 'hw_',
+  },
+  {
+    id: 'timeline',
+    path: '/zeitplan',
+    icon: CalendarRange,
+    name: 'Zeitplan',
+    descKey: 'apps.timeline.desc',
+    tone: 'bg-blue-600 text-white',
+    tablePrefix: 'tl_',
+  },
+  {
+    // github.com/fatihkaraguzel95/cartapp uygulamasından taşındı (Next.js -> React Router)
+    id: 'cart',
+    path: '/einkauf',
+    icon: ShoppingCart,
+    name: 'Einkaufsliste',
+    descKey: 'apps.cart.desc',
+    tone: 'bg-slate-900 text-white',
+    tablePrefix: 'cart_',
+  },
+  {
+    // Ayrı depodan olduğu gibi alındı: github.com/fatihkaraguzel95/lebensindeutschland (public/lid)
+    id: 'lebensindeutschland',
+    path: '/lid/index.html',
+    icon: GraduationCap,
+    name: 'Leben in Deutschland',
+    descKey: 'apps.lid.desc',
+    tone: 'bg-herb-700 text-white',
+    tablePrefix: '—',
+    external: true,
   },
 ];
 

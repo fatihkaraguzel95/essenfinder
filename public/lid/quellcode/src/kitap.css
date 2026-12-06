@@ -1,0 +1,35 @@
+/* Stile für die Kitapçık-Ansicht */
+
+.kitap { font-family: "DejaVu Sans", "Noto Sans", Arial, sans-serif; font-size: 10.8pt; line-height: 1.5; color: #1b2430; }
+.kitap h1, .kitap h2, .kitap h3 { color: #1f4e9c; }
+.kitap .kapak { padding: 8px 0 12px; border-bottom: 1px solid #dde3ec; margin-bottom: 10px; }
+.kitap .kapak .ust { text-transform: uppercase; letter-spacing: .12em; color: #667085; font-size: 10pt; }
+.kitap .kapak h1 { font-size: 1.8rem; margin: 6px 0 0; }
+.kitap .kapak h2 { font-size: 16pt; color: #6b4fa0; margin: 4px 0 24px; font-weight: 500; }
+.kitap .kapak p { font-size: 11.5pt; max-width: 150mm; }
+.kitap h2.bolum { font-size: 15pt; border-bottom: 2px solid #1f4e9c; padding-bottom: 3px; margin-top: 18px; page-break-after: avoid; }
+.kitap h3 { font-size: 12.5pt; margin: 14px 0 4px; page-break-after: avoid; }
+.kitap ul { padding-left: 18px; margin: 6px 0; }
+.kitap li { margin-bottom: 4px; page-break-inside: avoid; }
+.kitap b.de { color: #1f4e9c; }
+.kitap .nr { color: #98a2b3; font-size: 8.5pt; white-space: nowrap; }
+.kitap .kutu { background: #eef3fc; border-left: 4px solid #1f4e9c; padding: 10px 14px; border-radius: 6px; margin: 14px 0; page-break-inside: avoid; }
+.kitap .kutu.nds { background: #fff7df; border-color: #d9a400; }
+.kitap .ilginc { background: #f4effb; border-left: 4px solid #6b4fa0; padding: 8px 12px; border-radius: 6px; margin: 10px 0; font-size: 10.2pt; page-break-inside: avoid; }
+.kitap .ilginc::before { content: "💡 İlginç bilgi: "; font-weight: 700; color: #6b4fa0; }
+.kitap .ezber { background: #e8f6ee; border-left: 4px solid #1e8e4e; padding: 8px 12px; border-radius: 6px; margin: 10px 0; font-size: 10.2pt; page-break-inside: avoid; }
+.kitap .ezber::before { content: "🧠 Akılda tut: "; font-weight: 700; color: #1e8e4e; }
+.kitap p { margin: 6px 0 8px; text-align: justify; }
+
+.kitap { font-size: 15px; } .kitap p { text-align: left; }
+/* Frage-Antwort-Liste */
+.kitap .kapak.kisa { border: none; }
+.kitap .soru { display: flex; gap: 10px; padding: 8px 4px; border-bottom: 1px solid #e3e7ef; }
+.kitap .soru.nds { background: #fff7df; }
+.kitap .sno { flex: none; width: 32px; font-weight: 700; color: #1f4e9c; text-align: right; }
+.kitap .sic { flex: 1; min-width: 0; }
+.kitap .sde { font-weight: 600; }
+.kitap .str { color: #6b4fa0; font-style: italic; font-size: .92em; }
+.kitap .cvp { color: #1e8e4e; font-weight: 700; margin-top: 2px; }
+.kitap .ctr { color: #4a7a5d; font-weight: 400; font-style: italic; }
+.kitap .sbild { display: block; max-width: 100%; margin: 4px 0; border: 1px solid #dde3ec; border-radius: 6px; }

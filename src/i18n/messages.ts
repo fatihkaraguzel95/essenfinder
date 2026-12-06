@@ -31,6 +31,9 @@ const tr = {
   'apps.soon': 'Yakında',
   'apps.soonDesc': 'Yeni uygulamalar buraya eklenecek.',
   'apps.essenfinder.desc': 'Elindeki malzemelerle yapabileceğin tarifleri bul.',
+  'apps.timeline.desc': 'Süreç takibi: olayları zaman çizelgesinde gör, çakışmaları, hafta sonlarını ve resmi tatilleri fark et. Excel içe aktarma.',
+  'apps.cart.desc': 'Ortak alışveriş listeleri: kodla paylaş, Türkçe/Almanca ürün ara, çevrimdışı da çalışır.',
+  'apps.lid.desc': 'Vatandaşlık testi (Niedersachsen) hazırlığı: 310 soru, Türkçe çeviri, sınav simülasyonu.',
   'apps.handwerker.desc': 'Wolfsburg çevresindeki tadilat ve fayans firmaları; notlar, teklifler, randevular.',
   'lang.label': 'Dil',
 
@@ -239,6 +242,9 @@ const de: Record<MessageKey, string> = {
   'apps.soon': 'Bald',
   'apps.soonDesc': 'Weitere Apps kommen hierher.',
   'apps.essenfinder.desc': 'Finde Rezepte für die Zutaten, die du zu Hause hast.',
+  'apps.timeline.desc': 'Prozesse im Blick: Ereignisse auf der Zeitachse, Überschneidungen, Wochenenden und Feiertage. Excel-Import.',
+  'apps.cart.desc': 'Gemeinsame Einkaufslisten: per Code teilen, Produkte auf Türkisch/Deutsch suchen, auch offline.',
+  'apps.lid.desc': 'Vorbereitung auf den Einbürgerungstest (Niedersachsen): 310 Fragen, türkische Übersetzung, Prüfungssimulation.',
   'apps.handwerker.desc': 'Renovierungs- und Fliesenbetriebe rund um Wolfsburg – mit Notizen, Angeboten und Terminen.',
   'lang.label': 'Sprache',
 

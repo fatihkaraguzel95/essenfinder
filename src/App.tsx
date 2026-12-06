@@ -15,6 +15,8 @@ import { rememberApp } from './apps/registry';
 import { useI18n } from './i18n';
 
 const HandwerkerApp = lazy(() => import('./apps/handwerker/HandwerkerApp'));
+const CartApp = lazy(() => import('./apps/cart/CartApp'));
+const TimelineApp = lazy(() => import('./apps/timeline/TimelineApp'));
 
 /** Uygulama seçici ve her uygulama kendi kabuğunda çalışır; giriş ortak. */
 export default function App() {
@@ -27,6 +29,26 @@ export default function App() {
           <Remember id="handwerker">
             <Suspense fallback={<Spinner />}>
               <HandwerkerApp />
+            </Suspense>
+          </Remember>
+        }
+      />
+      <Route
+        path="/zeitplan"
+        element={
+          <Remember id="timeline">
+            <Suspense fallback={<Spinner />}>
+              <TimelineApp />
+            </Suspense>
+          </Remember>
+        }
+      />
+      <Route
+        path="/einkauf/*"
+        element={
+          <Remember id="cart">
+            <Suspense fallback={<Spinner />}>
+              <CartApp />
             </Suspense>
           </Remember>
         }
