@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { BRAND } from '../../brand';
 import { Link } from 'react-router-dom';
 import confetti from 'canvas-confetti';
@@ -22,10 +22,11 @@ import { useAuth } from '../../context/AuthContext';
 import { LanguageSwitch } from '../../components/Header';
 import { useI18n, type Lang } from '../../i18n';
 import { readStorage, writeStorage } from '../../lib/hooks';
+import { CategoryInput } from './CategoryInput';
 import { addDays, fromDayNumber, isoWeek, isWeekend, spanDays, toDayNumber, todayISO, weekday, type ISODate } from './dates';
 import { holidayMap, type Holiday } from './holidays';
 import { readSpreadsheet, type ImportedRow } from './importRows';
-import { COLORS, useTimeline, type EventColor, type EventDraft, type TlEvent } from './useTimeline';
+import { COLORS, isCustomColor, textOn, useTimeline, type BuiltinColor, type EventColor, type EventDraft, type TlEvent } from './useTimeline';
 
 // ---------------------------------------------------------------------------
 // Metinler
@@ -88,6 +89,12 @@ const TX = {
     doneHint: 'Sağ tık: bitirildi olarak işaretle',
     undoneHint: 'Sağ tık: bitirildi işaretini kaldır',
     doneError: 'Durum kaydedilemedi',
+    colorAdd: 'Paletten yeni renk seç',
+    catPlaceholder: 'Kategori ara ya da yeni ekle',
+    catCreate: '“{name}” kategorisini ekle',
+    catHint: 'Yeni kategori için adını yaz',
+    catClear: 'Kategoriyi temizle',
+    catShow: 'Kategorileri göster',
   },
   de: {
     title: 'Zeitplan',
@@ -145,13 +152,19 @@ const TX = {
     doneHint: 'Rechtsklick: als erledigt markieren',
     undoneHint: 'Rechtsklick: Markierung aufheben',
     doneError: 'Status konnte nicht gespeichert werden',
+    colorAdd: 'Neue Farbe aus der Palette wählen',
+    catPlaceholder: 'Kategorie suchen oder neu anlegen',
+    catCreate: 'Kategorie „{name}“ anlegen',
+    catHint: 'Für eine neue Kategorie einfach den Namen eingeben',
+    catClear: 'Kategorie leeren',
+    catShow: 'Kategorien anzeigen',
   },
 };
 type T = (typeof TX)['de'];
 const fill = (s: string, p: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (m, k: string) => (k in p ? String(p[k]) : m));
 
 // Tailwind sınıfları sabit yazılmalı (JIT taraması için)
-const COLOR_CLASS: Record<EventColor, { bar: string; soft: string; dot: string }> = {
+const COLOR_CLASS: Record<BuiltinColor, { bar: string; soft: string; dot: string }> = {
   blue: { bar: 'bg-blue-600 text-white', soft: 'bg-blue-50 text-blue-800', dot: 'bg-blue-600' },
   teal: { bar: 'bg-teal-600 text-white', soft: 'bg-teal-50 text-teal-800', dot: 'bg-teal-600' },
   green: { bar: 'bg-emerald-600 text-white', soft: 'bg-emerald-50 text-emerald-800', dot: 'bg-emerald-600' },
@@ -162,6 +175,11 @@ const COLOR_CLASS: Record<EventColor, { bar: string; soft: string; dot: string }
   violet: { bar: 'bg-violet-600 text-white', soft: 'bg-violet-50 text-violet-800', dot: 'bg-violet-600' },
   slate: { bar: 'bg-slate-600 text-white', soft: 'bg-slate-100 text-slate-800', dot: 'bg-slate-600' },
 };
+
+function colorProps(color: EventColor, part: 'bar' | 'dot'): { className: string; style?: CSSProperties } {
+  if (isCustomColor(color)) return { className: '', style: { backgroundColor: color, color: textOn(color) } };
+  return { className: (COLOR_CLASS[color as BuiltinColor] ?? COLOR_CLASS.blue)[part] };
+}
 
 // Bitirilen olay: gri ve ince üstü çizili, ad okunur kalır
 const DONE_BAR = 'bg-slate-200 text-slate-700 hover:bg-slate-300';
@@ -287,6 +305,8 @@ export default function TimelineApp() {
     }
     return [...map.entries()].sort(([a], [b]) => (a === '' ? 1 : b === '' ? -1 : a.localeCompare(b, lang)));
   }, [tl.events, lang]);
+  // Olaylarda kullanılan özel renkler renk seçicide yeniden sunulur
+  const customColors = useMemo(() => [...new Set(tl.events.map((e) => e.color).filter(isCustomColor))], [tl.events]);
   const showGroups = groups.length > 1 || (groups.length === 1 && groups[0]![0] !== '');
 
   const scrollToDate = useCallback(
@@ -472,7 +492,8 @@ export default function TimelineApp() {
           tx={tx}
           lang={lang}
           event={editing === 'new' ? null : editing}
-          categories={[...new Set(tl.events.map((e) => e.category).filter(Boolean))]}
+          customColors={customColors}
+          categories={[...new Set(tl.events.map((e) => e.category.trim()).filter(Boolean))]}
           holidays={holidays}
           onClose={() => setEditing(null)}
           onSave={async (draft) => {
@@ -499,6 +520,7 @@ export default function TimelineApp() {
         <ImportDialog
           tx={tx}
           lang={lang}
+          customColors={customColors}
           onClose={() => setImportOpen(false)}
           onImport={async (rows, color) => {
             const res = await tl.importRows(rows, color);
@@ -639,7 +661,11 @@ function Chart({ tx, lang, groups, showGroups, range, px, zoom, width, xOf, holi
                 className="absolute inset-x-0 flex cursor-pointer items-center gap-2 border-b border-slate-100 px-4 text-left transition hover:bg-blue-50 focus:outline-none focus-visible:bg-blue-50"
                 style={{ top: r.y, height: ROW_H }}
               >
-                <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${r.ev.done_at ? 'bg-slate-300' : COLOR_CLASS[r.ev.color]?.dot ?? 'bg-blue-600'}`} aria-hidden />
+                <span
+                  className={`h-2.5 w-2.5 shrink-0 rounded-full ${r.ev.done_at ? 'bg-slate-300' : colorProps(r.ev.color, 'dot').className}`}
+                  style={r.ev.done_at ? undefined : colorProps(r.ev.color, 'dot').style}
+                  aria-hidden
+                />
                 <span className="min-w-0 flex-1">
                   <span className={`block truncate text-sm font-semibold ${r.ev.done_at ? `text-slate-600 ${DONE_TEXT}` : 'text-slate-900'}`}>
                     {r.ev.title}
@@ -742,7 +768,7 @@ function Chart({ tx, lang, groups, showGroups, range, px, zoom, width, xOf, holi
               const ev = r.ev;
               const x = xOf(ev.start_date);
               const w = spanDays(ev.start_date, ev.end_date) * px;
-              const c = COLOR_CLASS[ev.color] ?? COLOR_CLASS.blue;
+              const c = colorProps(ev.color, 'bar');
               const n = spanDays(ev.start_date, ev.end_date);
               const label = w > 90;
               return (
@@ -752,8 +778,8 @@ function Chart({ tx, lang, groups, showGroups, range, px, zoom, width, xOf, holi
                   onClick={() => onEdit(ev)}
                   onContextMenu={(e) => onRightClick(e, ev)}
                   title={`${ev.title}\n${fmtDate(ev.start_date, lang, true)} – ${fmtDate(ev.end_date, lang, true)}\n${fill(tx.days, { n })} · ${fill(tx.workdays, { n: workdays(ev.start_date, ev.end_date, holidays) })}${ev.notes ? `\n\n${ev.notes}` : ''}\n\n${ev.done_at ? tx.undoneHint : tx.doneHint}`}
-                  className={`group absolute z-[6] flex cursor-pointer items-center overflow-visible rounded-lg px-2 text-left text-xs font-bold shadow-sm ring-1 ring-black/5 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 ${ev.done_at ? DONE_BAR : `${c.bar} hover:brightness-110`}`}
-                  style={{ left: x + 1, width: Math.max(w - 2, 6), top: r.y + 8, height: ROW_H - 16 }}
+                  className={`group absolute z-[6] flex cursor-pointer items-center overflow-visible rounded-lg px-2 text-left text-xs font-bold shadow-sm ring-1 ring-black/5 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 ${ev.done_at ? DONE_BAR : `${c.className} hover:brightness-110`}`}
+                  style={{ ...(ev.done_at ? undefined : c.style), left: x + 1, width: Math.max(w - 2, 6), top: r.y + 8, height: ROW_H - 16 }}
                 >
                   {label ? (
                     <span className="truncate">
@@ -816,6 +842,7 @@ function EventDialog({
   tx,
   lang,
   event,
+  customColors,
   categories,
   holidays,
   onClose,
@@ -825,6 +852,7 @@ function EventDialog({
   tx: T;
   lang: Lang;
   event: TlEvent | null;
+  customColors: EventColor[];
   categories: string[];
   holidays: Map<ISODate, Holiday>;
   onClose: () => void;
@@ -886,17 +914,16 @@ function EventDialog({
             {hols.length > 0 && <span className="text-rose-700"> · {fill(tx.holidaysIn, { list: hols.join(', ') })}</span>}
           </p>
         )}
-        <Field label={tx.fCategory}>
-          <input className="tl-input" list="tl-categories" value={d.category} onChange={(e) => set('category', e.target.value)} maxLength={80} />
-          <datalist id="tl-categories">
-            {categories.map((c) => (
-              <option key={c} value={c} />
-            ))}
-          </datalist>
-        </Field>
+        <CategoryInput
+          label={tx.fCategory}
+          value={d.category}
+          categories={categories}
+          texts={{ placeholder: tx.catPlaceholder, create: tx.catCreate, createHint: tx.catHint, clear: tx.catClear, show: tx.catShow }}
+          onChange={(v) => set('category', v)}
+        />
         <fieldset>
           <legend className="mb-1.5 text-sm font-semibold text-slate-700">{tx.fColor}</legend>
-          <ColorPicker value={d.color} onChange={(c) => set('color', c)} />
+          <ColorPicker tx={tx} customColors={customColors} value={d.color} onChange={(c) => set('color', c)} />
         </fieldset>
         <Field label={tx.fNotes}>
           <textarea className="tl-input min-h-[88px] py-2.5" value={d.notes} onChange={(e) => set('notes', e.target.value)} maxLength={5000} />
@@ -939,11 +966,13 @@ function EventDialog({
 function ImportDialog({
   tx,
   lang,
+  customColors,
   onClose,
   onImport,
 }: {
   tx: T;
   lang: Lang;
+  customColors: EventColor[];
   onClose: () => void;
   onImport: (rows: ImportedRow[], color: EventColor) => Promise<string | null>;
 }) {
@@ -993,7 +1022,7 @@ function ImportDialog({
           </ul>
           <fieldset>
             <legend className="mb-1.5 text-sm font-semibold text-slate-700">{tx.importColor}</legend>
-            <ColorPicker value={color} onChange={setColor} />
+            <ColorPicker tx={tx} customColors={customColors} value={color} onChange={setColor} />
           </fieldset>
           <button
             type="button"
@@ -1015,10 +1044,11 @@ function ImportDialog({
   );
 }
 
-function ColorPicker({ value, onChange }: { value: EventColor; onChange: (c: EventColor) => void }) {
+function ColorPicker({ tx, customColors, value, onChange }: { tx: T; customColors: EventColor[]; value: EventColor; onChange: (c: EventColor) => void }) {
+  const options = [...new Set<EventColor>([...COLORS, ...customColors, value])];
   return (
     <div role="radiogroup" className="flex flex-wrap gap-2">
-      {COLORS.map((c) => (
+      {options.map((c) => (
         <button
           key={c}
           type="button"
@@ -1026,11 +1056,32 @@ function ColorPicker({ value, onChange }: { value: EventColor; onChange: (c: Eve
           aria-checked={value === c}
           aria-label={c}
           onClick={() => onChange(c)}
-          className={`h-9 w-9 cursor-pointer rounded-full ${COLOR_CLASS[c].dot} ring-offset-2 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+          className={`h-9 w-9 cursor-pointer rounded-full ${colorProps(c, 'dot').className} ring-offset-2 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
             value === c ? 'ring-2 ring-slate-900' : ''
           }`}
+          style={colorProps(c, 'dot').style}
         />
       ))}
+      {/* Serbest renk: tarayıcının renk paletini açar */}
+      <span
+        title={tx.colorAdd}
+        className="relative grid h-9 w-9 place-items-center rounded-full ring-offset-2 focus-within:ring-2 focus-within:ring-blue-500"
+        style={{ background: 'conic-gradient(#ef4444, #f59e0b, #84cc16, #06b6d4, #6366f1, #d946ef, #ef4444)' }}
+      >
+        <span className="grid h-6 w-6 place-items-center rounded-full bg-white text-slate-800">
+          <Plus className="h-4 w-4" aria-hidden />
+        </span>
+        <input
+          type="color"
+          value={isCustomColor(value) ? value : '#8b5e3c'}
+          onChange={(e) => {
+            const c = e.target.value.toLowerCase();
+            if (isCustomColor(c)) onChange(c);
+          }}
+          aria-label={tx.colorAdd}
+          className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+        />
+      </span>
     </div>
   );
 }

@@ -22,7 +22,7 @@ create table if not exists public.tl_events (
   start_date date not null,
   end_date date not null,
   category text not null default '' check (length(category) <= 80),
-  color text not null default 'blue' check (color ~ '^[a-z]{2,12}$'),
+  color text not null default 'blue',
   notes text not null default '' check (length(notes) <= 5000),
   sort_order integer not null default 0,
   -- Excel içe aktarmada aynı satırın tekrar eklenmesini önler
@@ -34,6 +34,11 @@ create table if not exists public.tl_events (
 
 -- Bitirilen olaylar (NULL = devam ediyor)
 alter table public.tl_events add column if not exists done_at timestamptz;
+
+-- Hazır renk adı ya da paletten seçilen özel renk (#rrggbb)
+alter table public.tl_events drop constraint if exists tl_events_color_check;
+alter table public.tl_events add constraint tl_events_color_check
+  check (color ~ '^([a-z]{2,12}|#[0-9a-f]{6})$');
 
 create index if not exists tl_events_user_start_idx on public.tl_events (user_id, start_date);
 -- Tam (kısmi olmayan) benzersizlik: upsert "on conflict (user_id, source_key)" bunu kullanır.
