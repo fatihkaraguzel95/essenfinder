@@ -5,7 +5,8 @@ import type { ISODate } from './dates';
 import type { ImportedRow } from './importRows';
 
 const TABLE = 'tl_events';
-const COLUMNS = 'id, title, start_date, end_date, category, color, notes, sort_order, source_key, created_at, updated_at';
+// '*': done_at kolonu henüz eklenmemiş veritabanında da liste yüklenebilsin
+const COLUMNS = '*';
 
 export const COLORS = ['blue', 'teal', 'green', 'amber', 'orange', 'red', 'pink', 'violet', 'slate'] as const;
 export type EventColor = (typeof COLORS)[number];
@@ -20,6 +21,8 @@ export interface TlEvent {
   notes: string;
   sort_order: number;
   source_key: string | null;
+  /** Bitirildiği an; boşsa olay devam ediyor. */
+  done_at?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -83,7 +86,7 @@ export function useTimeline(user: User | null) {
     return null;
   }, []);
 
-  const update = useCallback(async (id: string, patch: Partial<EventDraft>) => {
+  const update = useCallback(async (id: string, patch: Partial<EventDraft & Pick<TlEvent, 'done_at'>>) => {
     const { data, error: err } = await getSupabase().from(TABLE).update(patch).eq('id', id).select(COLUMNS).single();
     if (err || !data) return err?.message ?? 'error';
     setEvents((prev) => prev.map((e) => (e.id === id ? (data as TlEvent) : e)));

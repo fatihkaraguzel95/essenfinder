@@ -151,6 +151,36 @@
   }
 }
 
+/* Zeitplan: "Bitirildi" rozeti */
+@keyframes tl-done-pop {
+  0% {
+    transform: translate(-50%, -50%) scale(0.6);
+    opacity: 0;
+  }
+  18% {
+    transform: translate(-50%, -100%) scale(1.06);
+    opacity: 1;
+  }
+  28%,
+  75% {
+    transform: translate(-50%, -100%) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -150%) scale(1);
+    opacity: 0;
+  }
+}
+.tl-done-pop {
+  transform: translate(-50%, -100%);
+  animation: tl-done-pop 1600ms ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tl-done-pop {
+    animation: none;
+  }
+}
+
 @keyframes hw-slide-in {
   from {
     transform: translateX(24px);

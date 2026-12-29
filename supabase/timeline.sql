@@ -32,6 +32,9 @@ create table if not exists public.tl_events (
   check (end_date >= start_date)
 );
 
+-- Bitirilen olaylar (NULL = devam ediyor)
+alter table public.tl_events add column if not exists done_at timestamptz;
+
 create index if not exists tl_events_user_start_idx on public.tl_events (user_id, start_date);
 -- Tam (kısmi olmayan) benzersizlik: upsert "on conflict (user_id, source_key)" bunu kullanır.
 -- NULL değerler birbirinden farklı sayıldığı için elle eklenen olaylar etkilenmez.

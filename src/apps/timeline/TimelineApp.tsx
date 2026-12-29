@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { BRAND } from '../../brand';
 import { Link } from 'react-router-dom';
+import confetti from 'canvas-confetti';
 import {
   CalendarRange,
+  Check,
   ChevronLeft,
   ChevronRight,
   Crosshair,
@@ -82,6 +84,10 @@ const TX = {
     prev: 'Geri',
     next: 'İleri',
     jumpTo: 'Olaya git',
+    done: 'Bitirildi',
+    doneHint: 'Sağ tık: bitirildi olarak işaretle',
+    undoneHint: 'Sağ tık: bitirildi işaretini kaldır',
+    doneError: 'Durum kaydedilemedi',
   },
   de: {
     title: 'Zeitplan',
@@ -135,6 +141,10 @@ const TX = {
     prev: 'Zurück',
     next: 'Weiter',
     jumpTo: 'Zum Ereignis',
+    done: 'Erledigt',
+    doneHint: 'Rechtsklick: als erledigt markieren',
+    undoneHint: 'Rechtsklick: Markierung aufheben',
+    doneError: 'Status konnte nicht gespeichert werden',
   },
 };
 type T = (typeof TX)['de'];
@@ -152,6 +162,10 @@ const COLOR_CLASS: Record<EventColor, { bar: string; soft: string; dot: string }
   violet: { bar: 'bg-violet-600 text-white', soft: 'bg-violet-50 text-violet-800', dot: 'bg-violet-600' },
   slate: { bar: 'bg-slate-600 text-white', soft: 'bg-slate-100 text-slate-800', dot: 'bg-slate-600' },
 };
+
+// Bitirilen olay: gri ve ince üstü çizili, ad okunur kalır
+const DONE_BAR = 'bg-slate-200 text-slate-700 hover:bg-slate-300';
+const DONE_TEXT = 'line-through decoration-slate-500/60 decoration-1';
 
 type Zoom = 'day' | 'week' | 'month';
 const PX: Record<Zoom, number> = { day: 36, week: 14, month: 4 };
@@ -193,6 +207,8 @@ export default function TimelineApp() {
   const [editing, setEditing] = useState<TlEvent | 'new' | null>(null);
   const [importOpen, setImportOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [celebration, setCelebration] = useState<{ key: number; x: number; y: number } | null>(null);
+  const togglingDone = useRef(new Set<string>());
   const scroller = useRef<HTMLDivElement>(null);
   const today = todayISO();
 
@@ -208,6 +224,38 @@ export default function TimelineApp() {
     const id = setTimeout(() => setToast(null), 3500);
     return () => clearTimeout(id);
   }, [toast]);
+  useEffect(() => {
+    if (!celebration) return;
+    const id = setTimeout(() => setCelebration(null), 1600);
+    return () => clearTimeout(id);
+  }, [celebration]);
+
+  /** Bitirildi işaretini değiştirir; kutlama yalnızca kayıt başarılıysa gösterilir. */
+  const toggleDone = async (ev: TlEvent, at: { x: number; y: number }) => {
+    if (togglingDone.current.has(ev.id)) return;
+    togglingDone.current.add(ev.id);
+    const done = !ev.done_at;
+    const err = await tl.update(ev.id, { done_at: done ? new Date().toISOString() : null });
+    togglingDone.current.delete(ev.id);
+    if (err) {
+      setToast(`${tx.doneError} (${err})`);
+      return;
+    }
+    if (!done) return;
+    setCelebration({ key: Date.now(), ...at });
+    void confetti({
+      particleCount: 60,
+      spread: 65,
+      startVelocity: 24,
+      gravity: 0.9,
+      scalar: 0.8,
+      ticks: 110,
+      origin: { x: at.x / window.innerWidth, y: at.y / window.innerHeight },
+      colors: ['#2563eb', '#0d9488', '#f59e0b', '#ec4899'],
+      zIndex: 55,
+      disableForReducedMotion: true,
+    });
+  };
 
   // Görünür aralık: olayların etrafı, en az bugün −30 … +120 gün
   const range = useMemo(() => {
@@ -381,6 +429,10 @@ export default function TimelineApp() {
               <span className="inline-block h-4 w-0.5 bg-blue-600" aria-hidden />
               {tx.todayLine}
             </li>
+            <li className="flex items-center gap-2">
+              <span className="inline-block h-4 w-6 rounded bg-slate-200 ring-1 ring-slate-300" aria-hidden />
+              {tx.done} ({tx.doneHint})
+            </li>
           </ul>
 
           {tl.error && (
@@ -410,6 +462,7 @@ export default function TimelineApp() {
             loading={tl.loading}
             onEdit={setEditing}
             onJump={scrollToDate}
+            onToggleDone={(ev, at) => void toggleDone(ev, at)}
           />
         </main>
       )}
@@ -458,6 +511,18 @@ export default function TimelineApp() {
         />
       )}
 
+      {celebration && (
+        <div
+          key={celebration.key}
+          role="status"
+          className="tl-done-pop pointer-events-none fixed z-[56] flex items-center gap-1.5 whitespace-nowrap rounded-full bg-emerald-700 px-3.5 py-1.5 text-sm font-bold text-white shadow-lg"
+          style={{ left: Math.min(Math.max(celebration.x, 70), window.innerWidth - 70), top: celebration.y - 12 }}
+        >
+          <Check className="h-4 w-4" strokeWidth={3} aria-hidden />
+          {tx.done}
+        </div>
+      )}
+
       {toast && (
         <div role="status" className="fixed inset-x-4 bottom-4 z-[60] mx-auto max-w-md rounded-2xl bg-slate-900 px-4 py-3 text-white shadow-lg">
           {toast}
@@ -491,9 +556,17 @@ interface ChartProps {
   loading: boolean;
   onEdit: (e: TlEvent) => void;
   onJump: (iso: ISODate) => void;
+  onToggleDone: (e: TlEvent, at: { x: number; y: number }) => void;
 }
 
-function Chart({ tx, lang, groups, showGroups, range, px, zoom, width, xOf, holidays, today, scrollerRef, loading, onEdit, onJump }: ChartProps) {
+function Chart({ tx, lang, groups, showGroups, range, px, zoom, width, xOf, holidays, today, scrollerRef, loading, onEdit, onJump, onToggleDone }: ChartProps) {
+  const onRightClick = (e: React.MouseEvent<HTMLButtonElement>, ev: TlEvent) => {
+    e.preventDefault();
+    // Klavye menü tuşunda fare konumu yoktur; öğenin kendisi kullanılır
+    const rect = e.currentTarget.getBoundingClientRect();
+    const mouse = e.button === 2;
+    onToggleDone(ev, { x: mouse ? e.clientX : rect.left + Math.min(rect.width / 2, 80), y: mouse ? e.clientY : rect.top });
+  };
   const [hoverDay, setHoverDay] = useState<ISODate | null>(null);
   const days = useMemo(() => Array.from({ length: range.days }, (_, i) => addDays(range.start, i)), [range]);
 
@@ -561,13 +634,17 @@ function Chart({ tx, lang, groups, showGroups, range, px, zoom, width, xOf, holi
                 type="button"
                 onClick={() => onJump(r.ev.start_date)}
                 onDoubleClick={() => onEdit(r.ev)}
-                title={tx.jumpTo}
+                onContextMenu={(e) => onRightClick(e, r.ev)}
+                title={`${tx.jumpTo}\n${r.ev.done_at ? tx.undoneHint : tx.doneHint}`}
                 className="absolute inset-x-0 flex cursor-pointer items-center gap-2 border-b border-slate-100 px-4 text-left transition hover:bg-blue-50 focus:outline-none focus-visible:bg-blue-50"
                 style={{ top: r.y, height: ROW_H }}
               >
-                <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${COLOR_CLASS[r.ev.color]?.dot ?? 'bg-blue-600'}`} aria-hidden />
+                <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${r.ev.done_at ? 'bg-slate-300' : COLOR_CLASS[r.ev.color]?.dot ?? 'bg-blue-600'}`} aria-hidden />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-semibold text-slate-900">{r.ev.title}</span>
+                  <span className={`block truncate text-sm font-semibold ${r.ev.done_at ? `text-slate-600 ${DONE_TEXT}` : 'text-slate-900'}`}>
+                    {r.ev.title}
+                    {r.ev.done_at && <span className="sr-only"> ({tx.done})</span>}
+                  </span>
                   <span className="block truncate text-xs tabular-nums text-slate-500">
                     {fmtDate(r.ev.start_date, lang)} – {fmtDate(r.ev.end_date, lang)}
                   </span>
@@ -673,16 +750,17 @@ function Chart({ tx, lang, groups, showGroups, range, px, zoom, width, xOf, holi
                   key={ev.id}
                   type="button"
                   onClick={() => onEdit(ev)}
-                  title={`${ev.title}\n${fmtDate(ev.start_date, lang, true)} – ${fmtDate(ev.end_date, lang, true)}\n${fill(tx.days, { n })} · ${fill(tx.workdays, { n: workdays(ev.start_date, ev.end_date, holidays) })}${ev.notes ? `\n\n${ev.notes}` : ''}`}
-                  className={`group absolute z-[6] flex cursor-pointer items-center overflow-visible rounded-lg px-2 text-left text-xs font-bold shadow-sm ring-1 ring-black/5 transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 ${c.bar}`}
+                  onContextMenu={(e) => onRightClick(e, ev)}
+                  title={`${ev.title}\n${fmtDate(ev.start_date, lang, true)} – ${fmtDate(ev.end_date, lang, true)}\n${fill(tx.days, { n })} · ${fill(tx.workdays, { n: workdays(ev.start_date, ev.end_date, holidays) })}${ev.notes ? `\n\n${ev.notes}` : ''}\n\n${ev.done_at ? tx.undoneHint : tx.doneHint}`}
+                  className={`group absolute z-[6] flex cursor-pointer items-center overflow-visible rounded-lg px-2 text-left text-xs font-bold shadow-sm ring-1 ring-black/5 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 ${ev.done_at ? DONE_BAR : `${c.bar} hover:brightness-110`}`}
                   style={{ left: x + 1, width: Math.max(w - 2, 6), top: r.y + 8, height: ROW_H - 16 }}
                 >
                   {label ? (
                     <span className="truncate">
-                      {ev.title} <span className="font-medium opacity-80">· {fill(tx.days, { n })}</span>
+                      <span className={ev.done_at ? DONE_TEXT : ''}>{ev.title}</span> <span className="font-medium opacity-80">· {fill(tx.days, { n })}</span>
                     </span>
                   ) : (
-                    <span className="pointer-events-none absolute left-full ml-2 whitespace-nowrap font-semibold text-slate-700">{ev.title}</span>
+                    <span className={`pointer-events-none absolute left-full ml-2 whitespace-nowrap font-semibold text-slate-700 ${ev.done_at ? DONE_TEXT : ''}`}>{ev.title}</span>
                   )}
                 </button>
               );
